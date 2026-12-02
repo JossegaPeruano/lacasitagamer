@@ -611,7 +611,14 @@ const MOCK_GAMES = [
   }
 ];
 
-const STORE_CATALOG = MOCK_GAMES.filter((game) => ['g-steam-10', 'g-psn-5', 'g-psn-10', 'g-psn-75'].includes(game.id));
+const STORE_CATALOG = MOCK_GAMES.filter((game) => [
+  'g-steam-5',
+  'g-steam-10',
+  'g-steam-20',
+  'g-psn-5',
+  'g-psn-10',
+  'g-psn-75',
+].includes(game.id));
 
 const CATEGORIES = [
   { name: 'Todos', icon: Gamepad2, color: 'from-violet-500 to-purple-600' },
