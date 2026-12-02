@@ -20,6 +20,17 @@ import {
 const MOCK_GAMES = [
   // --- GIFT CARDS ---
   {
+    id: "g-steam-5",
+    title: "Steam Gift Card $5 USD",
+    slug: "steam-gift-card-5-usd",
+    category: "Gift Cards",
+    coverImage: "https://images.unsplash.com/photo-1612287230202-1ff1d85d1bdf?auto=format&fit=crop&q=80&w=600",
+    description: "Recarga $5 en tu billetera de Steam para comprar juegos, contenidos y más.",
+    variants: [
+      { id: "v-s5-glo", platform: "PC (Steam)", region: "Global", priceUsd: 7.33, stock: 45 }
+    ]
+  },
+  {
     id: "g-steam-10",
     title: "Steam Gift Card $10 USD",
     slug: "steam-gift-card-10-usd",
@@ -44,7 +55,7 @@ const MOCK_GAMES = [
     tag: "MÁS VENDIDO",
     priceHistory30d: { lowest: 20.50, highest: 23.00, isLowest30d: false },
     variants: [
-      { id: "v-s20-glo", platform: "PC (Steam)", region: "Global", priceUsd: 21.50, stock: 120 }
+      { id: "v-s20-glo", platform: "PC (Steam)", region: "Global", priceUsd: 22.80, stock: 120 }
     ]
   },
   {
