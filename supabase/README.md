@@ -37,6 +37,8 @@ Ejecuta `migrations/20261111190000_atomic_catalog_price_sync.sql` y después `mi
 
 ## Ofertas de Steam Eneba/G2A
 
+Ejecuta `migrations/20261202000200_add_roblox_xbox_psn_gift_cards.sql` para registrar las tarjetas Roblox de $10/$20/$75 USD, Xbox de $10/$20/$40 USD y PlayStation de $20/$50 USD con los precios finales configurados en el catálogo. Las filas guardan los precios USD exactos y su conversión en Bs. con la tasa USD vigente; `/api/bcv-rate` vuelve a calcular `final_price_bs` cuando cambia la tasa.
+
 Ejecuta `migrations/20261202000100_add_steam_5_and_reprice_steam_20.sql` para registrar Steam Gift Card $5 USD a $7.33 y actualizar la tarjeta Steam $20 USD existente a $22.80. La migración fija esos precios USD y deja sin costo base las dos variantes para que las sincronizaciones automáticas de márgenes no los reemplacen. `final_price_bs` se calcula con la tasa USD vigente si existe; `/api/bcv-rate` actualiza la conversión cuando cambia la tasa.
 
 1. Ejecuta `migrations/20261110140000_steam_offer_pricing.sql` y `migrations/20261110150000_steam_margin_33.sql` para guardar vendedor y enlace directo por oferta, el precio ganador, el margen aplicado y el total en Bs. La segunda migración fija el margen de `v-s10-glo` en 33%. La primera también fija las URLs públicas de Eneba y G2A para esa variante.

@@ -95,6 +95,17 @@ const MOCK_GAMES = [
     ]
   },
   {
+    id: "g-psn-20",
+    title: "PlayStation Network Card $20 USD (USA)",
+    slug: "playstation-network-card-20-usd-usa",
+    category: "Gift Cards",
+    coverImage: "https://images.unsplash.com/photo-1606813907291-d86efa9b94db?auto=format&fit=crop&q=80&w=600",
+    description: "Tarjeta prepagada de $20 USD para cuentas PlayStation Store Estados Unidos.",
+    variants: [
+      { id: "v-ps20-us", platform: "PlayStation", region: "US Store", priceUsd: 23.40, stock: 40 }
+    ]
+  },
+  {
     id: "g-psn-25",
     title: "PlayStation Network Card $25 USD",
     slug: "playstation-network-card-25-usd",
@@ -118,7 +129,7 @@ const MOCK_GAMES = [
     description: "Gift Card de $50 USD para PlayStation 4 y PlayStation 5 en la eStore de EE.UU.",
     priceHistory30d: { lowest: 49.99, highest: 54.00, isLowest30d: false },
     variants: [
-      { id: "v-ps50-us", platform: "PlayStation 5", region: "US Store", priceUsd: 51.50, stock: 40 }
+      { id: "v-ps50-us", platform: "PlayStation 5", region: "US Store", priceUsd: 53.99, stock: 40 }
     ]
   },
   {
@@ -170,6 +181,17 @@ const MOCK_GAMES = [
     ]
   },
   {
+    id: "g-xbox-10",
+    title: "Xbox Gift Card $10 USD",
+    slug: "xbox-gift-card-10-usd",
+    category: "Gift Cards",
+    coverImage: "https://images.unsplash.com/photo-1621259182978-fbf93132d53d?auto=format&fit=crop&q=80&w=600",
+    description: "Crédito de $10 USD para Xbox y Microsoft Store en Estados Unidos.",
+    variants: [
+      { id: "v-x10-us", platform: "Multiplataforma", region: "US Store", priceUsd: 12.95, stock: 40 }
+    ]
+  },
+  {
     id: "g-xbox-20",
     title: "Xbox Gift Card $20 USD",
     slug: "xbox-gift-card-20-usd",
@@ -178,7 +200,51 @@ const MOCK_GAMES = [
     description: "Válida para consolas Xbox One, Xbox Series X/S y tienda Windows PC.",
     priceHistory30d: { lowest: 19.99, highest: 22.00, isLowest30d: false },
     variants: [
-      { id: "v-x20-us", platform: "Multiplataforma", region: "US Store", priceUsd: 20.99, stock: 30 }
+      { id: "v-x20-us", platform: "Multiplataforma", region: "US Store", priceUsd: 22.90, stock: 30 }
+    ]
+  },
+  {
+    id: "g-xbox-40",
+    title: "Xbox Gift Card $40 USD",
+    slug: "xbox-gift-card-40-usd",
+    category: "Gift Cards",
+    coverImage: "https://images.unsplash.com/photo-1621259182978-fbf93132d53d?auto=format&fit=crop&q=80&w=600",
+    description: "Crédito de $40 USD para Xbox y Microsoft Store en Estados Unidos.",
+    variants: [
+      { id: "v-x40-us", platform: "Multiplataforma", region: "US Store", priceUsd: 44.50, stock: 25 }
+    ]
+  },
+  {
+    id: "g-roblox-10",
+    title: "Roblox Gift Card $10 USD",
+    slug: "roblox-gift-card-10-usd",
+    category: "Gift Cards",
+    coverImage: "https://images.unsplash.com/photo-1614680376593-902f749f7b2c?auto=format&fit=crop&q=80&w=600",
+    description: "Tarjeta de regalo Roblox de $10 USD para agregar saldo a tu cuenta.",
+    variants: [
+      { id: "v-rb10-us", platform: "Roblox", region: "Global", priceUsd: 13.20, stock: 50 }
+    ]
+  },
+  {
+    id: "g-roblox-20",
+    title: "Roblox Gift Card $20 USD",
+    slug: "roblox-gift-card-20-usd",
+    category: "Gift Cards",
+    coverImage: "https://images.unsplash.com/photo-1614680376593-902f749f7b2c?auto=format&fit=crop&q=80&w=600",
+    description: "Tarjeta de regalo Roblox de $20 USD para agregar saldo a tu cuenta.",
+    variants: [
+      { id: "v-rb20-us", platform: "Roblox", region: "Global", priceUsd: 22.80, stock: 45 }
+    ]
+  },
+  {
+    id: "g-roblox-75",
+    title: "Roblox Gift Card $75 USD",
+    slug: "roblox-gift-card-75-usd",
+    category: "Gift Cards",
+    coverImage: "https://images.unsplash.com/photo-1614680376593-902f749f7b2c?auto=format&fit=crop&q=80&w=600",
+    description: "Tarjeta de regalo Roblox de $75 USD para agregar saldo a tu cuenta.",
+    variants: [
+      { id: "v-rb75-us", platform: "Roblox", region: "Global", priceUsd: 78.70, stock: 25 }
     ]
   },
   {
@@ -617,7 +683,15 @@ const STORE_CATALOG = MOCK_GAMES.filter((game) => [
   'g-steam-20',
   'g-psn-5',
   'g-psn-10',
+  'g-psn-20',
+  'g-psn-50',
   'g-psn-75',
+  'g-xbox-10',
+  'g-xbox-20',
+  'g-xbox-40',
+  'g-roblox-10',
+  'g-roblox-20',
+  'g-roblox-75',
 ].includes(game.id));
 
 const CATEGORIES = [
@@ -1893,11 +1967,13 @@ export default function App() {
         else if (subLower === 'psn') matchesSubCategory = titleLower.includes('playstation') || titleLower.includes('psn');
         else if (subLower === 'nintendo') matchesSubCategory = titleLower.includes('nintendo');
         else if (subLower === 'xbox') matchesSubCategory = titleLower.includes('xbox');
+        else if (subLower === 'roblox' || subLower === 'roblox (robux)') {
+          matchesSubCategory = titleLower.includes('roblox') || titleLower.includes('robux');
+        }
         else if (subLower === 'apple & google') matchesSubCategory = titleLower.includes('apple') || titleLower.includes('google');
         else if (subLower === 'v-bucks (fortnite)') matchesSubCategory = titleLower.includes('fortnite') || titleLower.includes('pavos') || titleLower.includes('v-bucks');
         else if (subLower === 'free fire') matchesSubCategory = titleLower.includes('free fire') || titleLower.includes('diamantes');
         else if (subLower === 'valorant (vp)') matchesSubCategory = titleLower.includes('valorant');
-        else if (subLower === 'roblox (robux)') matchesSubCategory = titleLower.includes('roblox') || titleLower.includes('robux');
         else if (subLower === 'fc points') matchesSubCategory = titleLower.includes('fc points') || titleLower.includes('fifa');
         else if (subLower === 'league of legends') matchesSubCategory = titleLower.includes('league of legends') || titleLower.includes('riot');
         else if (subLower === 'cod points') matchesSubCategory = titleLower.includes('call of duty') || titleLower.includes('cp points');
@@ -2655,7 +2731,7 @@ export default function App() {
                     <Sparkles className="w-3.5 h-3.5 text-cyan-400" /> Filtrar por Marca / Tienda:
                   </p>
                   <div className="flex flex-wrap gap-2">
-                    {['Todas', 'Steam', 'PSN', 'Nintendo', 'Xbox', 'Apple & Google'].map((sub) => (
+                    {['Todas', 'Steam', 'PSN', 'Nintendo', 'Xbox', 'Roblox', 'Apple & Google'].map((sub) => (
                       <button
                         key={sub}
                         onClick={() => setSelectedSubCategory(sub)}
