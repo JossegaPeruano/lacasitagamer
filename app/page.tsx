@@ -9,7 +9,7 @@ import CommunityAdminPanel from './components/CommunityAdminPanel';
 import DailySalesPanel from './components/DailySalesPanel';
 import { SERVICE_FEE_USD } from '../lib/pricing/constants';
 import { 
-  ShoppingCart, Search, Tag, Gamepad2, ShieldCheck, Flame, 
+  ShoppingCart, Search, Tag, Gamepad2, ShieldCheck, Flame, Wallet,
   Sparkles, Filter, X, Home, ShoppingBag, User, 
   CheckCircle2, Play, Cpu, Package, Lock, Key, Check, 
   Award, Settings, LogOut, TrendingDown, TrendingUp, 
@@ -745,6 +745,8 @@ function getExchangeRateMetadata(value: unknown): ExchangeRateMetadata {
   };
 }
 
+const checkoutFieldClass = 'w-full rounded-lg border border-slate-600 bg-[#060A12] px-3 py-2.5 text-sm text-white placeholder:text-slate-400 outline-none transition focus:border-cyan-400 focus:ring-2 focus:ring-cyan-500/30';
+
 type SupplierComparisonResult = {
   variant_id: string;
   catalog_price_locked?: boolean;
@@ -954,6 +956,7 @@ export default function App() {
   const [checkoutError, setCheckoutError] = useState<string | null>(null);
   const [paymentProofFile, setPaymentProofFile] = useState<File | null>(null);
   const [copiedPaymentDetail, setCopiedPaymentDetail] = useState<string | null>(null);
+  const [isBinanceEmailVerified, setIsBinanceEmailVerified] = useState(false);
   const [completedOrder, setCompletedOrder] = useState<AdminOrder | null>(null);
   const [confirmationSeconds, setConfirmationSeconds] = useState(300);
   const checkoutRequestKey = useRef<string | null>(null);
@@ -1709,12 +1712,35 @@ export default function App() {
       setCheckoutError('Selecciona un método de pago válido.');
       return;
     }
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(customerEmail) || customerEmail.length > 254) {
+      setCheckoutError('Ingresa un correo válido para asociar el pedido y recibir tus productos.');
+      return;
+    }
+    if (customerName.length < 2 || customerName.length > 120) {
+      setCheckoutError('El nombre debe tener entre 2 y 120 caracteres.');
+      return;
+    }
+    if (!/^[+0-9()\-\s]{7,25}$/.test(customerPhone)) {
+      setCheckoutError('El WhatsApp debe tener entre 7 y 25 caracteres y contener un teléfono válido.');
+      return;
+    }
     if (!checkoutForm.referenceNumber.trim()) {
       setCheckoutError('Ingresa la referencia del pago para continuar.');
       return;
     }
     if (checkoutForm.referenceNumber.trim().length < 3 || checkoutForm.referenceNumber.trim().length > 80) {
       setCheckoutError('La referencia de pago debe tener entre 3 y 80 caracteres.');
+      return;
+    }
+    if (
+      checkoutForm.paymentMethod === 'pago_movil'
+      && (checkoutForm.bankName.trim().length < 2 || checkoutForm.bankName.trim().length > 100)
+    ) {
+      setCheckoutError('Indica el banco desde el que realizaste el Pago Móvil (entre 2 y 100 caracteres).');
+      return;
+    }
+    if (cart.length === 0) {
+      setCheckoutError('El carrito está vacío. Agrega al menos un producto antes de registrar el pedido.');
       return;
     }
     if (cart.length > 20 || cart.some((item) => item.quantity > 25)) {
@@ -1815,15 +1841,6 @@ export default function App() {
       const response = await fetch('/api/sales', { method: 'POST', body: requestBody });
       const result: unknown = await response.json();
       if (!response.ok) {
-        if (
-          typeof result === 'object'
-          && result !== null
-          && 'diagnostic' in result
-          && typeof result.diagnostic === 'object'
-          && result.diagnostic !== null
-        ) {
-          console.error('Detalle técnico del error al registrar el pedido:', result.diagnostic);
-        }
         const errorMessage = typeof result === 'object'
           && result !== null
           && 'error' in result
@@ -1885,7 +1902,6 @@ export default function App() {
         ? error.message
         : 'No se pudo registrar el pedido. Verifica tus datos e intenta de nuevo.';
       setCheckoutError(message);
-      window.alert(`No se pudo procesar el pago: ${message}`);
     } finally {
       setIsProcessingOrder(false);
     }
@@ -3066,7 +3082,7 @@ export default function App() {
                         placeholder="Tu nombre y apellido"
                         value={checkoutForm.name}
                         onChange={(e) => updateCheckoutForm('name', e.target.value)}
-                        className="w-full rounded-lg border border-slate-700 bg-slate-950 p-2 text-xs text-white focus:border-purple-500 focus:outline-none"
+                        className={checkoutFieldClass}
                       />
                     </div>
                   )}
@@ -3079,7 +3095,7 @@ export default function App() {
                         placeholder="tu_email@gmail.com"
                         value={checkoutForm.email}
                         onChange={(e) => updateCheckoutForm('email', e.target.value)}
-                        className="w-full rounded-lg border border-slate-700 bg-slate-950 p-2 text-xs text-white focus:border-purple-500 focus:outline-none"
+                        className={checkoutFieldClass}
                       />
                     </div>
                   )}
@@ -3092,7 +3108,7 @@ export default function App() {
                         placeholder="0412-1234567"
                         value={checkoutForm.phone}
                         onChange={(e) => updateCheckoutForm('phone', e.target.value)}
-                        className="w-full rounded-lg border border-slate-700 bg-slate-950 p-2 text-xs text-white focus:border-purple-500 focus:outline-none"
+                        className={checkoutFieldClass}
                       />
                     </div>
                   )}
@@ -3125,17 +3141,40 @@ export default function App() {
                 <h3 className="text-xs font-bold text-purple-300 uppercase tracking-wider">2. Selecciona tu método de pago</h3>
                 <div>
                   <label className="block text-[11px] text-slate-300 mb-1">Método de pago</label>
-                  <select
-                    value={checkoutForm.paymentMethod}
-                    onChange={(e) => {
-                      updateCheckoutForm('paymentMethod', e.target.value);
-                      setPaymentProofFile(null);
-                    }}
-                    className="w-full bg-slate-950 border border-slate-700 rounded-lg p-2 text-xs text-white focus:border-purple-500 focus:outline-none"
-                  >
-                    <option value="pago_movil">Pago Móvil</option>
-                    <option value="binance">Binance (USDT)</option>
-                  </select>
+                  <div className="grid grid-cols-2 gap-2" role="group" aria-label="Método de pago">
+                    <button
+                      type="button"
+                      aria-pressed={checkoutForm.paymentMethod === 'pago_movil'}
+                      onClick={() => {
+                        updateCheckoutForm('paymentMethod', 'pago_movil');
+                        setPaymentProofFile(null);
+                        setIsBinanceEmailVerified(false);
+                      }}
+                      className={`flex min-h-11 items-center justify-center gap-2 rounded-lg border px-3 py-2 text-xs font-bold transition focus:outline-none focus:ring-2 focus:ring-cyan-400/50 ${
+                        checkoutForm.paymentMethod === 'pago_movil'
+                          ? 'border-cyan-400 bg-cyan-950/60 text-cyan-100'
+                          : 'border-slate-600 bg-slate-950 text-slate-300 hover:border-slate-400'
+                      }`}
+                    >
+                      <Wallet className="h-4 w-4" /> Pago Móvil
+                    </button>
+                    <button
+                      type="button"
+                      aria-pressed={checkoutForm.paymentMethod === 'binance'}
+                      onClick={() => {
+                        updateCheckoutForm('paymentMethod', 'binance');
+                        setPaymentProofFile(null);
+                        setIsBinanceEmailVerified(false);
+                      }}
+                      className={`flex min-h-11 items-center justify-center gap-2 rounded-lg border px-3 py-2 text-xs font-bold transition focus:outline-none focus:ring-2 focus:ring-cyan-400/50 ${
+                        checkoutForm.paymentMethod === 'binance'
+                          ? 'border-purple-400 bg-purple-950/60 text-purple-100'
+                          : 'border-slate-600 bg-slate-950 text-slate-300 hover:border-slate-400'
+                      }`}
+                    >
+                      <DollarSign className="h-4 w-4" /> Binance USDT
+                    </button>
+                  </div>
                 </div>
                 {checkoutForm.paymentMethod === 'pago_movil' ? (
                   <>
@@ -3145,6 +3184,7 @@ export default function App() {
                         { label: 'Cédula / RIF', value: 'V25482865' },
                         { label: 'Número de teléfono', value: '04141055278' },
                         { label: 'Banco', value: 'Banco Provincial' },
+                        { label: 'Monto a transferir', value: `${formatCheckoutBs(checkoutTotalBs)} Bs.` },
                       ].map((detail) => (
                         <div key={detail.label} className="flex items-center justify-between gap-3 text-xs">
                           <span className="text-slate-400">{detail.label}</span>
@@ -3171,14 +3211,45 @@ export default function App() {
                         placeholder="Ej. Banesco"
                         value={checkoutForm.bankName}
                         onChange={(e) => updateCheckoutForm('bankName', e.target.value)}
-                        className="w-full bg-slate-950 border border-slate-700 rounded-lg p-2 text-xs text-white focus:border-purple-500 focus:outline-none"
+                        className={checkoutFieldClass}
                       />
                     </div>
                   </>
                 ) : (
                   <div className="space-y-3 rounded-xl border border-yellow-500/20 bg-slate-950 p-3">
+                    <div className="space-y-2 rounded-lg border border-purple-500/20 bg-slate-900/80 p-3">
+                      <p className="text-[11px] font-bold text-purple-200">Correo de la cuenta Binance</p>
+                      <label className="flex cursor-pointer items-start gap-2 text-[10px] leading-4 text-slate-300">
+                        <input
+                          type="checkbox"
+                          checked={isBinanceEmailVerified}
+                          onChange={(event) => setIsBinanceEmailVerified(event.target.checked)}
+                          className="mt-0.5 h-4 w-4 shrink-0 accent-purple-500"
+                        />
+                        <span>Confirmo que soy una persona y necesito revelar el correo para enviar USDT.</span>
+                      </label>
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <span
+                          aria-live="polite"
+                          aria-label={isBinanceEmailVerified ? 'Correo de Binance revelado' : 'Correo de Binance protegido'}
+                          className={`font-mono text-sm font-bold text-white transition ${
+                            isBinanceEmailVerified ? '' : 'select-none blur-sm'
+                          }`}
+                        >
+                          {isBinanceEmailVerified ? 'jossega25@gmail.com' : '••••••••••••••••••••'}
+                        </span>
+                        <button
+                          type="button"
+                          disabled={!isBinanceEmailVerified}
+                          onClick={() => void copyPaymentDetail('Correo Binance', 'jossega25@gmail.com')}
+                          className="rounded-md border border-purple-400/40 px-2.5 py-1.5 text-[10px] font-bold text-purple-200 transition hover:border-purple-300 disabled:cursor-not-allowed disabled:opacity-40"
+                        >
+                          {copiedPaymentDetail === 'Correo Binance' ? 'Copiado' : 'Copiar correo'}
+                        </button>
+                      </div>
+                    </div>
                     <p className="text-xs leading-5 text-slate-300">
-                      Envía el monto exacto en USDT a la cuenta Binance oficial de La Casita Gamer. Antes de transferir, confirma con soporte el UID o la dirección de depósito vigente.
+                      Envía el monto exacto en USDT al correo verificado arriba. Adjunta el comprobante y registra la referencia o TXID.
                     </p>
                     <div>
                       <label className="block text-[11px] text-slate-300 mb-1">Captura del envío de USDT (PNG, JPG o WebP; máx. 5 MB)</label>
@@ -3198,7 +3269,7 @@ export default function App() {
                           setCheckoutError(null);
                           setPaymentProofFile(file);
                         }}
-                        className="block w-full text-xs text-slate-300 file:mr-3 file:rounded-lg file:border-0 file:bg-purple-600 file:px-3 file:py-2 file:text-xs file:font-bold file:text-white hover:file:bg-purple-500"
+                        className="block w-full rounded-lg border border-slate-600 bg-[#060A12] p-2 text-sm text-slate-100 file:mr-3 file:rounded-lg file:border-0 file:bg-purple-600 file:px-3 file:py-2 file:text-xs file:font-bold file:text-white hover:file:bg-purple-500 focus:outline-none focus:ring-2 focus:ring-cyan-500/40"
                       />
                       {paymentProofFile && (
                         <p className="mt-1 text-[10px] text-emerald-300">Captura seleccionada: {paymentProofFile.name}</p>
@@ -3218,7 +3289,7 @@ export default function App() {
                     placeholder="Ej. 7849102"
                     value={checkoutForm.referenceNumber}
                     onChange={(e) => updateCheckoutForm('referenceNumber', e.target.value)}
-                    className="w-full bg-slate-950 border border-slate-700 rounded-lg p-2 text-xs text-white focus:border-purple-500 focus:outline-none font-mono"
+                    className={checkoutFieldClass}
                   />
                 </div>
               </div>

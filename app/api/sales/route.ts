@@ -92,6 +92,8 @@ function getSalesCheckoutDiagnostic(error: unknown) {
     code: typeof errorFields.code === 'string' ? errorFields.code : null,
     details: typeof errorFields.details === 'string' ? errorFields.details : null,
     hint: typeof errorFields.hint === 'string' ? errorFields.hint : null,
+    column: typeof errorFields.column === 'string' ? errorFields.column : null,
+    constraint: typeof errorFields.constraint === 'string' ? errorFields.constraint : null,
   };
 }
 
@@ -99,6 +101,27 @@ function logSalesCheckoutError(error: unknown) {
   console.error('[api/sales] Error técnico al procesar el checkout.', {
     ...getSalesCheckoutDiagnostic(error),
   });
+}
+
+function getSalesCheckoutUserError(error: unknown) {
+  const diagnostic = getSalesCheckoutDiagnostic(error);
+  if (diagnostic.message.includes('SUPABASE_SERVICE_ROLE_KEY')) return diagnostic.message;
+  if (diagnostic.code === '23502') {
+    const column = diagnostic.column ?? diagnostic.message.match(/column "([^"]+)"/i)?.[1] ?? 'desconocido';
+    return `La base de datos requiere el campo "${column}", que no llegó en el pedido. Revisa el esquema de public.sales.`;
+  }
+  if (diagnostic.code === '23514') {
+    const constraint = diagnostic.constraint ?? diagnostic.message.match(/constraint "([^"]+)"/i)?.[1] ?? 'de sales';
+    return `La base de datos rechazó un dato por la restricción "${constraint}". Revisa los datos de pago y del cliente.`;
+  }
+  if (diagnostic.code === '42501') {
+    return 'Supabase rechazó el registro por permisos. Verifica que SUPABASE_SERVICE_ROLE_KEY esté configurada en el servidor.';
+  }
+  if (diagnostic.code === '42P01' || diagnostic.code === '42703' || diagnostic.code === 'PGRST204') {
+    return `El esquema de Supabase no coincide con la versión de la tienda (${diagnostic.code}). Revisa las migraciones pendientes.`;
+  }
+  const reason = diagnostic.message.slice(0, 240);
+  return `Supabase no pudo registrar el pedido${diagnostic.code ? ` (${diagnostic.code})` : ''}: ${reason}`;
 }
 
 export async function POST(request: Request) {
@@ -142,8 +165,10 @@ export async function POST(request: Request) {
   const reference = form.get('referenceNumber');
   const orderId = form.get('idempotencyKey');
   const itemsValue = form.get('items');
-  const discount = Number(form.get('discountUsd'));
-  const bcvRate = Number(form.get('bcvRate'));
+  const discountValue = form.get('discountUsd');
+  const rateValue = form.get('bcvRate');
+  const discount = Number(discountValue);
+  const bcvRate = Number(rateValue);
   const submittedRateSource = form.get('rateSource');
   const submittedRateProvider = form.get('rateProvider');
   const rateSource = submittedRateSource === 'montosve' || submittedRateSource === 'fallback'
@@ -159,11 +184,13 @@ export async function POST(request: Request) {
   const proof = form.get('paymentProof');
   let rawItems: unknown;
 
+  if (typeof itemsValue !== 'string') {
+    return NextResponse.json({ error: 'Falta la lista de productos del pedido (campo items).' }, { status: 400, headers: noStoreHeaders });
+  }
   try {
-    if (typeof itemsValue !== 'string') throw new Error('missing items');
     rawItems = JSON.parse(itemsValue);
   } catch {
-    return NextResponse.json({ error: 'Los productos del pedido no son válidos.' }, { status: 400, headers: noStoreHeaders });
+    return NextResponse.json({ error: 'La lista de productos (items) no contiene JSON válido.' }, { status: 400, headers: noStoreHeaders });
   }
 
   const validItems = Array.isArray(rawItems)
@@ -192,22 +219,44 @@ export async function POST(request: Request) {
     && proof.size > 0
     && proof.size <= MAX_FILE_BYTES;
 
-  if (
-    typeof email !== 'string' || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())
-    || typeof name !== 'string' || name.trim().length < 2 || name.trim().length > 120
-    || typeof phone !== 'string' || !/^[+0-9()\-\s]{7,25}$/.test(phone.trim())
-    || (authenticatedEmail !== undefined && typeof email === 'string' && email.trim().toLowerCase() !== authenticatedEmail)
-    || !paymentIsValid
-    || typeof bankName !== 'string' || bankName.trim().length < 2 || bankName.trim().length > 100
-    || typeof reference !== 'string' || reference.trim().length < 3 || reference.trim().length > 80
-    || !isUuid(orderId)
-    || !validItems
-    || !Number.isFinite(discount) || discount < 0
-    || !Number.isFinite(bcvRate) || bcvRate <= 0
-    || !proofIsValid
-    || proof instanceof File && (!ALLOWED_IMAGE_TYPES.has(proof.type) || proof.size <= 0 || proof.size > MAX_FILE_BYTES)
-  ) {
-    return NextResponse.json({ error: 'Revisa tus datos, productos y comprobante de pago.' }, { status: 400, headers: noStoreHeaders });
+  if (typeof email !== 'string' || email.trim().length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) {
+    return NextResponse.json({ error: 'El correo del comprador falta o no tiene un formato válido.' }, { status: 400, headers: noStoreHeaders });
+  }
+  if (authenticatedEmail !== undefined && email.trim().toLowerCase() !== authenticatedEmail) {
+    return NextResponse.json({ error: 'El correo del pedido debe coincidir con el correo de tu sesión.' }, { status: 400, headers: noStoreHeaders });
+  }
+  if (typeof name !== 'string' || name.trim().length < 2 || name.trim().length > 120) {
+    return NextResponse.json({ error: 'El nombre del comprador debe tener entre 2 y 120 caracteres.' }, { status: 400, headers: noStoreHeaders });
+  }
+  if (typeof phone !== 'string' || !/^[+0-9()\-\s]{7,25}$/.test(phone.trim())) {
+    return NextResponse.json({ error: 'El teléfono debe tener entre 7 y 25 caracteres y contener solo números, espacios o +()-.' }, { status: 400, headers: noStoreHeaders });
+  }
+  if (!paymentIsValid) {
+    return NextResponse.json({ error: 'Selecciona Pago Móvil o Binance USDT.' }, { status: 400, headers: noStoreHeaders });
+  }
+  if (typeof bankName !== 'string' || bankName.trim().length < 2 || bankName.trim().length > 100) {
+    return NextResponse.json({ error: 'Indica el banco de origen del pago (entre 2 y 100 caracteres).' }, { status: 400, headers: noStoreHeaders });
+  }
+  if (typeof reference !== 'string' || reference.trim().length < 3 || reference.trim().length > 80) {
+    return NextResponse.json({ error: 'La referencia de pago debe tener entre 3 y 80 caracteres.' }, { status: 400, headers: noStoreHeaders });
+  }
+  if (!isUuid(orderId)) {
+    return NextResponse.json({ error: 'Falta una clave de pedido válida. Actualiza la página e inténtalo otra vez.' }, { status: 400, headers: noStoreHeaders });
+  }
+  if (!validItems) {
+    return NextResponse.json({ error: 'La lista de productos contiene una variante, precio o cantidad no válida.' }, { status: 400, headers: noStoreHeaders });
+  }
+  if (typeof discountValue !== 'string' || !discountValue.trim() || !Number.isFinite(discount) || discount < 0) {
+    return NextResponse.json({ error: 'El descuento del pedido falta o no es un número válido.' }, { status: 400, headers: noStoreHeaders });
+  }
+  if (typeof rateValue !== 'string' || !rateValue.trim() || !Number.isFinite(bcvRate) || bcvRate <= 0) {
+    return NextResponse.json({ error: 'La tasa USD/VES falta o no es válida. Actualiza la tasa e inténtalo otra vez.' }, { status: 400, headers: noStoreHeaders });
+  }
+  if (!proofIsValid) {
+    return NextResponse.json({ error: 'Para Binance, adjunta un comprobante PNG, JPG o WebP de hasta 5 MB.' }, { status: 400, headers: noStoreHeaders });
+  }
+  if (proof instanceof File && (!ALLOWED_IMAGE_TYPES.has(proof.type) || proof.size <= 0 || proof.size > MAX_FILE_BYTES)) {
+    return NextResponse.json({ error: 'El comprobante debe ser PNG, JPG o WebP y pesar entre 1 byte y 5 MB.' }, { status: 400, headers: noStoreHeaders });
   }
 
   const items = (rawItems as SaleItem[]).map((item) => ({ ...item, name: item.name.trim() }));
@@ -366,8 +415,7 @@ export async function POST(request: Request) {
     logSalesCheckoutError(error);
     return NextResponse.json(
       {
-        error: 'No se pudo registrar el pedido. Verifica los datos e intenta de nuevo.',
-        diagnostic: getSalesCheckoutDiagnostic(error),
+        error: getSalesCheckoutUserError(error),
       },
       { status: 500, headers: noStoreHeaders }
     );
