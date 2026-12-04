@@ -6,6 +6,7 @@ import { getSupabaseBrowserClient } from '../lib/supabase/browser';
 import { isAdminUser } from '../lib/supabase/admin';
 import CommunitySection from './components/CommunitySection';
 import CommunityAdminPanel from './components/CommunityAdminPanel';
+import DailySalesPanel from './components/DailySalesPanel';
 import { SERVICE_FEE_USD } from '../lib/pricing/constants';
 import { 
   ShoppingCart, Search, Tag, Gamepad2, ShieldCheck, Flame, 
@@ -724,6 +725,26 @@ function getCustomerProfile(user: SupabaseUser | null) {
   };
 }
 
+type ExchangeRateMetadata = {
+  source: string | null;
+  rateSource: string | null;
+  updatedAt: string | null;
+  sourceUpdatedAt: string | null;
+};
+
+function getExchangeRateMetadata(value: unknown): ExchangeRateMetadata {
+  if (typeof value !== 'object' || value === null || Array.isArray(value)) {
+    return { source: null, rateSource: null, updatedAt: null, sourceUpdatedAt: null };
+  }
+  const record = value as Record<string, unknown>;
+  return {
+    source: typeof record.source === 'string' ? record.source : null,
+    rateSource: typeof record.rate_source === 'string' ? record.rate_source : null,
+    updatedAt: typeof record.updatedAt === 'string' ? record.updatedAt : null,
+    sourceUpdatedAt: typeof record.source_updated_at === 'string' ? record.source_updated_at : null,
+  };
+}
+
 type SupplierComparisonResult = {
   variant_id: string;
   catalog_price_locked?: boolean;
@@ -864,6 +885,9 @@ export default function App() {
   // Tasas Financieras
   const [bcvRate, setBcvRate] = useState<number | null>(null);
   const [usdVesRateSource, setUsdVesRateSource] = useState<string | null>(null);
+  const [usdVesRateProvider, setUsdVesRateProvider] = useState<string | null>(null);
+  const [usdVesRateUpdatedAt, setUsdVesRateUpdatedAt] = useState<string | null>(null);
+  const [usdVesRateSourceUpdatedAt, setUsdVesRateSourceUpdatedAt] = useState<string | null>(null);
   const [bcvRateError, setBcvRateError] = useState<string | null>(null);
   const [isBcvRateLoading, setIsBcvRateLoading] = useState(true);
   const [isBcvRateFromCache, setIsBcvRateFromCache] = useState(false);
@@ -1010,9 +1034,11 @@ export default function App() {
 
         if (!active) return;
         setBcvRate(rate);
-        setUsdVesRateSource(
-          'source' in data && typeof data.source === 'string' ? data.source : null
-        );
+        const rateMetadata = getExchangeRateMetadata(data);
+        setUsdVesRateSource(rateMetadata.source);
+        setUsdVesRateProvider(rateMetadata.rateSource);
+        setUsdVesRateUpdatedAt(rateMetadata.updatedAt);
+        setUsdVesRateSourceUpdatedAt(rateMetadata.sourceUpdatedAt);
         const usingStoredRate = 'stale' in data && data.stale === true;
         setIsBcvRateFromCache(usingStoredRate);
         setBcvRateError(
@@ -1716,6 +1742,10 @@ export default function App() {
     setIsProcessingOrder(true);
     try {
       let checkoutBcvRate = bcvRate;
+      let checkoutRateSource = usdVesRateSource;
+      let checkoutRateProvider = usdVesRateProvider;
+      let checkoutRateUpdatedAt = usdVesRateUpdatedAt;
+      let checkoutRateSourceUpdatedAt = usdVesRateSourceUpdatedAt;
       if (checkoutBcvRate === null) {
         const response = await fetch('/api/bcv-rate', { cache: 'no-store' });
         const data: unknown = await response.json();
@@ -1729,9 +1759,15 @@ export default function App() {
         }
         checkoutBcvRate = rate;
         setBcvRate(rate);
-        setUsdVesRateSource(
-          'source' in data && typeof data.source === 'string' ? data.source : null
-        );
+        const rateMetadata = getExchangeRateMetadata(data);
+        checkoutRateSource = rateMetadata.source;
+        checkoutRateProvider = rateMetadata.rateSource;
+        checkoutRateUpdatedAt = rateMetadata.updatedAt;
+        checkoutRateSourceUpdatedAt = rateMetadata.sourceUpdatedAt;
+        setUsdVesRateSource(checkoutRateSource);
+        setUsdVesRateProvider(checkoutRateProvider);
+        setUsdVesRateUpdatedAt(checkoutRateUpdatedAt);
+        setUsdVesRateSourceUpdatedAt(checkoutRateSourceUpdatedAt);
         const usingStoredRate = 'stale' in data && data.stale === true;
         setIsBcvRateFromCache(usingStoredRate);
         setBcvRateError(usingStoredRate && 'error' in data && typeof data.error === 'string' ? data.error : null);
@@ -1770,6 +1806,10 @@ export default function App() {
       requestBody.set('items', JSON.stringify(items));
       requestBody.set('discountUsd', pointsUsdDiscount.toFixed(2));
       requestBody.set('bcvRate', checkoutBcvRate.toFixed(4));
+      requestBody.set('rateSource', checkoutRateSource ?? '');
+      requestBody.set('rateProvider', checkoutRateProvider ?? '');
+      requestBody.set('rateUpdatedAt', checkoutRateUpdatedAt ?? '');
+      requestBody.set('rateSourceUpdatedAt', checkoutRateSourceUpdatedAt ?? '');
       if (paymentProofFile) requestBody.set('paymentProof', paymentProofFile, paymentProofFile.name);
 
       const response = await fetch('/api/sales', { method: 'POST', body: requestBody });
@@ -2112,12 +2152,12 @@ export default function App() {
                   Analíticas & Métricas
                 </button>
                 <button
-                  onClick={() => setAdminTab('suppliers')}
+                  onClick={() => setAdminTab('daily-sales')}
                   className={`text-xs font-bold px-3 py-1.5 rounded-xl border transition ${
-                    adminTab === 'suppliers' ? 'bg-purple-600 border-purple-400 text-white' : 'bg-slate-950 border-slate-800 text-slate-400'
+                    adminTab === 'daily-sales' ? 'bg-purple-600 border-purple-400 text-white' : 'bg-slate-950 border-slate-800 text-slate-400'
                   }`}
                 >
-                  Proveedores
+                  Ventas Diarias
                 </button>
                 <button
                   onClick={() => setAdminTab('community')}
@@ -2339,6 +2379,8 @@ export default function App() {
               </div>
             ) : adminTab === 'community' ? (
               <CommunityAdminPanel />
+            ) : adminTab === 'daily-sales' ? (
+              <DailySalesPanel products={MOCK_GAMES} />
             ) : (
               <section className="space-y-5">
                 <div>

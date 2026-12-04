@@ -17,6 +17,9 @@ type Cycle = {
   current_amount_usd: number;
   status: 'active' | 'completed';
   winner_label: string | null;
+  voting_active: boolean;
+  voting_message: string;
+  voting_url: string | null;
 };
 type Participant = {
   customer_key: string;
@@ -28,7 +31,15 @@ type Participant = {
   probability_percent: number;
 };
 type Social = { instagram_handle: string; instagram_url: string; followers_display: string; banner_message: string; posts: Post[] };
-type Dashboard = { cycle: Cycle | null; participants: Participant[]; totalTickets: number; social: Social };
+type Dashboard = {
+  cycle: Cycle | null;
+  participants: Participant[];
+  totalTickets: number;
+  purchaseCount: number;
+  averageTicketsPerPurchase: number;
+  maxTicketsPerPurchase: number;
+  social: Social;
+};
 
 const emptySocial: Social = {
   instagram_handle: '@lacasitagamer',
@@ -48,7 +59,6 @@ export default function CommunityAdminPanel() {
   const [dashboard, setDashboard] = useState<Dashboard | null>(null);
   const [cycleForm, setCycleForm] = useState<Cycle | null>(null);
   const [socialForm, setSocialForm] = useState<Social>(emptySocial);
-  const [progressForm, setProgressForm] = useState('');
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
@@ -74,7 +84,6 @@ export default function CommunityAdminPanel() {
       const result = await request('GET') as Dashboard;
       setDashboard(result);
       setCycleForm(result.cycle);
-      setProgressForm(String(result.cycle?.current_amount_usd ?? 0));
       setSocialForm({ ...emptySocial, ...result.social, posts: withThreePosts(result.social?.posts) });
       setError(null);
     } catch (cause) {
@@ -101,7 +110,7 @@ export default function CommunityAdminPanel() {
     try {
       const posts = socialForm.posts.filter((post) => post.image_url || post.caption || post.tag || post.post_url);
       const result = await request('PATCH', {
-        ...(dashboard?.cycle?.status === 'active' && cycleForm ? {
+        ...(cycleForm ? {
           cycle: {
             id: cycleForm.id,
             game_1_title: cycleForm.game_1_title,
@@ -110,41 +119,20 @@ export default function CommunityAdminPanel() {
             game_2_image_url: cycleForm.game_2_image_url,
             banner_subtitle: cycleForm.banner_subtitle,
             target_amount_usd: Number(cycleForm.target_amount_usd),
+            current_amount_usd: Number(cycleForm.current_amount_usd),
+            voting_active: cycleForm.voting_active,
+            voting_message: cycleForm.voting_message,
+            voting_url: cycleForm.voting_url,
           },
         } : {}),
         social: { ...socialForm, posts },
       }) as Dashboard;
       setDashboard(result);
       setCycleForm(result.cycle);
-      setProgressForm(String(result.cycle?.current_amount_usd ?? 0));
       setSocialForm({ ...emptySocial, ...result.social, posts: withThreePosts(result.social?.posts) });
       setMessage('Configuración guardada.');
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : 'No se pudo guardar.');
-    } finally {
-      setSaving(false);
-    }
-  }
-
-  async function saveProgress(event: FormEvent) {
-    event.preventDefault();
-    if (!dashboard?.cycle || dashboard.cycle.status !== 'active') return;
-    const currentAmount = Number(progressForm);
-    if (!Number.isFinite(currentAmount) || currentAmount < 0 || currentAmount > 1000000) {
-      setError('El progreso debe ser un monto entre $0 y $1,000,000 USD.');
-      return;
-    }
-    setSaving(true); setError(null); setMessage(null);
-    try {
-      const result = await request('PATCH', {
-        manualProgress: { id: dashboard.cycle.id, current_amount_usd: currentAmount },
-      }) as Dashboard;
-      setDashboard(result);
-      setCycleForm(result.cycle);
-      setProgressForm(String(result.cycle?.current_amount_usd ?? 0));
-      setMessage('Progreso manual actualizado.');
-    } catch (cause) {
-      setError(cause instanceof Error ? cause.message : 'No se pudo ajustar el progreso.');
     } finally {
       setSaving(false);
     }
@@ -168,13 +156,15 @@ export default function CommunityAdminPanel() {
 
   const cycle = dashboard.cycle;
   const isActive = cycle?.status === 'active';
-  const progressValue = Number(progressForm);
+  const progressValue = cycleForm && Number.isFinite(Number(cycleForm.target_amount_usd)) && Number(cycleForm.target_amount_usd) > 0
+    ? Math.max(0, Math.min(100, Math.floor((Number(cycleForm.current_amount_usd) / Number(cycleForm.target_amount_usd)) * 100)))
+    : 0;
 
   return (
     <section className="space-y-5">
       <header className="flex flex-wrap items-end justify-between gap-2">
         <div>
-          <h2 className="flex items-center gap-2 text-lg font-black uppercase tracking-wide text-white"><Gift className="h-5 w-5 text-purple-400" /> MODIFICADOR DE SORTEOS</h2>
+          <h2 className="flex items-center gap-2 text-lg font-black uppercase tracking-wide text-white"><Gift className="h-5 w-5 text-purple-400" /> MODIFICACIÓN DE SORTEOS</h2>
           <p className="mt-1 text-xs text-slate-400">
             Bolsa quincenal · Ciclo #{cycle?.cycle_number ?? '—'} · Recaudado: ${Number(cycle?.current_amount_usd ?? 0).toFixed(2)} / ${Number(cycle?.target_amount_usd ?? 0).toFixed(2)} USD
           </p>
@@ -183,20 +173,27 @@ export default function CommunityAdminPanel() {
       </header>
 
       <form onSubmit={save} className="space-y-4">
-        {isActive && cycleForm ? (
+        {cycleForm ? (
           <div className="space-y-3 rounded-xl border border-purple-500/20 bg-slate-950 p-4">
-            <h3 className="text-sm font-bold text-white">Configuración de los 2 juegos en la bolsa</h3>
+            <h3 className="text-sm font-bold text-white">Premios, cofre y decisión de la comunidad</h3>
             <div className="grid gap-3 sm:grid-cols-2">
-              <label className="space-y-1 text-xs text-slate-300">Juego 1 — título<input required maxLength={160} className={inputClass} value={cycleForm.game_1_title} onChange={(e) => setCycleForm({ ...cycleForm, game_1_title: e.target.value })} /></label>
-              <label className="space-y-1 text-xs text-slate-300">Juego 1 — URL de carátula<input className={inputClass} value={cycleForm.game_1_image_url ?? ''} onChange={(e) => setCycleForm({ ...cycleForm, game_1_image_url: e.target.value || null })} placeholder="https://…" /></label>
-              <label className="space-y-1 text-xs text-slate-300">Juego 2 — título<input required maxLength={160} className={inputClass} value={cycleForm.game_2_title} onChange={(e) => setCycleForm({ ...cycleForm, game_2_title: e.target.value })} /></label>
-              <label className="space-y-1 text-xs text-slate-300">Juego 2 — URL de carátula<input className={inputClass} value={cycleForm.game_2_image_url ?? ''} onChange={(e) => setCycleForm({ ...cycleForm, game_2_image_url: e.target.value || null })} placeholder="https://…" /></label>
+              <label className="space-y-1 text-xs text-slate-300">Premio o producto 1 — título<input required maxLength={160} className={inputClass} value={cycleForm.game_1_title} onChange={(e) => setCycleForm({ ...cycleForm, game_1_title: e.target.value })} /></label>
+              <label className="space-y-1 text-xs text-slate-300">Premio o producto 1 — URL de imagen<input className={inputClass} value={cycleForm.game_1_image_url ?? ''} onChange={(e) => setCycleForm({ ...cycleForm, game_1_image_url: e.target.value || null })} placeholder="https://…" /></label>
+              <label className="space-y-1 text-xs text-slate-300">Premio o producto 2 — título<input required maxLength={160} className={inputClass} value={cycleForm.game_2_title} onChange={(e) => setCycleForm({ ...cycleForm, game_2_title: e.target.value })} /></label>
+              <label className="space-y-1 text-xs text-slate-300">Premio o producto 2 — URL de imagen<input className={inputClass} value={cycleForm.game_2_image_url ?? ''} onChange={(e) => setCycleForm({ ...cycleForm, game_2_image_url: e.target.value || null })} placeholder="https://…" /></label>
               <label className="space-y-1 text-xs text-slate-300 sm:col-span-2">Mensaje o subtítulo<input required maxLength={200} className={inputClass} value={cycleForm.banner_subtitle} onChange={(e) => setCycleForm({ ...cycleForm, banner_subtitle: e.target.value })} /></label>
               <label className="space-y-1 text-xs text-slate-300">Meta de la bolsa (USD/USDT)<input required min="1" max="1000000" step="0.01" type="number" className={inputClass} value={cycleForm.target_amount_usd} onChange={(e) => setCycleForm({ ...cycleForm, target_amount_usd: Number(e.target.value) })} /></label>
+              <label className="space-y-1 text-xs text-slate-300">Acumulado del cofre (USD/USDT)<input required min="0" max="1000000" step="0.01" type="number" className={inputClass} value={cycleForm.current_amount_usd} onChange={(e) => setCycleForm({ ...cycleForm, current_amount_usd: Number(e.target.value) })} /></label>
+              <label className="space-y-1 text-xs text-slate-300 sm:col-span-2">Mensaje de votación<input required maxLength={200} className={inputClass} value={cycleForm.voting_message} onChange={(e) => setCycleForm({ ...cycleForm, voting_message: e.target.value })} /></label>
+              <label className="space-y-1 text-xs text-slate-300 sm:col-span-2">Enlace para votar (Instagram)<input type="url" className={inputClass} value={cycleForm.voting_url ?? ''} onChange={(e) => setCycleForm({ ...cycleForm, voting_url: e.target.value || null })} placeholder={socialForm.instagram_url} /></label>
+              <div className="flex flex-wrap items-center gap-3 sm:col-span-2">
+                <button type="button" onClick={() => setCycleForm({ ...cycleForm, voting_active: !cycleForm.voting_active })} className={`rounded-lg px-3 py-2 text-xs font-black transition ${cycleForm.voting_active ? 'bg-pink-600 text-white' : 'border border-pink-500/30 text-pink-200 hover:bg-pink-500/10'}`}>
+                  {cycleForm.voting_active ? 'Votación en Instagram: ACTIVADA' : 'Activar votación en Instagram'}
+                </button>
+                <span className="text-[10px] text-slate-500">El aviso y enlace se reflejan en la bolsa pública al actualizar.</span>
+              </div>
             </div>
           </div>
-        ) : cycle?.status === 'completed' ? (
-          <div className="rounded-xl border border-slate-800 bg-slate-950 p-4 text-sm text-slate-300">Ciclo finalizado. Inicia una nueva bolsa para configurar los juegos y la meta del siguiente ciclo.</div>
         ) : (
           <div className="rounded-xl border border-slate-800 bg-slate-950 p-4 text-sm text-slate-300">No hay una bolsa configurada. Aplica la migración de sorteos para crear el ciclo inicial.</div>
         )}
@@ -221,17 +218,19 @@ export default function CommunityAdminPanel() {
             ))}
           </div>
         </div>
-        <button type="submit" disabled={saving} className="inline-flex items-center gap-2 rounded-xl bg-purple-600 px-4 py-2 text-xs font-bold text-white hover:bg-purple-500 disabled:opacity-50"><Save className="h-4 w-4" /> Guardar configuración</button>
+        <button type="submit" disabled={saving || !cycleForm} className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-purple-600 to-fuchsia-600 px-5 py-2.5 text-sm font-black text-white hover:brightness-110 disabled:opacity-50"><Save className="h-4 w-4" /> Actualizar</button>
       </form>
 
-      {isActive && cycle && (
-        <form onSubmit={saveProgress} className="flex flex-wrap items-end gap-3 rounded-xl border border-amber-500/20 bg-slate-950 p-4">
-          <label className="min-w-[180px] flex-1 space-y-1 text-xs text-slate-300">Ajustar progreso manual (USD/USDT)
-            <input required min="0" max="1000000" step="0.01" type="number" className={inputClass} value={progressForm} onChange={(e) => setProgressForm(e.target.value)} />
-          </label>
-          <button type="submit" disabled={saving || !Number.isFinite(progressValue) || progressValue < 0} className="inline-flex items-center gap-2 rounded-lg border border-amber-400/30 px-3 py-2 text-xs font-bold text-amber-200 disabled:opacity-50">Guardar progreso</button>
-        </form>
-      )}
+      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+        <article className="rounded-xl border border-purple-500/20 bg-slate-950 p-3">
+          <p className="text-[10px] font-bold uppercase text-slate-500">Cofre / progreso</p>
+          <p className="mt-1 text-sm font-black text-white">{progressValue}% · ${Number(cycle?.current_amount_usd ?? 0).toFixed(2)} / ${Number(cycle?.target_amount_usd ?? 0).toFixed(2)}</p>
+          <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-slate-800"><div className="h-full bg-gradient-to-r from-amber-400 to-fuchsia-500" style={{ width: `${progressValue}%` }} /></div>
+        </article>
+        <article className="rounded-xl border border-cyan-500/20 bg-slate-950 p-3"><p className="text-[10px] font-bold uppercase text-slate-500">Tickets emitidos</p><p className="mt-1 text-xl font-black text-cyan-200">{dashboard.totalTickets}</p></article>
+        <article className="rounded-xl border border-emerald-500/20 bg-slate-950 p-3"><p className="text-[10px] font-bold uppercase text-slate-500">Compras aprobadas aportantes</p><p className="mt-1 text-xl font-black text-emerald-200">{dashboard.purchaseCount}</p></article>
+        <article className="rounded-xl border border-amber-500/20 bg-slate-950 p-3"><p className="text-[10px] font-bold uppercase text-slate-500">Tickets promedio / máximo por compra</p><p className="mt-1 text-xl font-black text-amber-200">{dashboard.averageTicketsPerPurchase} / {dashboard.maxTicketsPerPurchase}</p></article>
+      </div>
 
       <div className="space-y-3 rounded-xl border border-slate-800 bg-slate-950 p-4">
         <div className="flex flex-wrap items-center justify-between gap-2">

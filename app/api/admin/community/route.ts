@@ -17,6 +17,10 @@ type CycleConfig = {
   game_2_image_url: string | null;
   banner_subtitle: string;
   target_amount_usd: number;
+  current_amount_usd: number;
+  voting_active: boolean;
+  voting_message: string;
+  voting_url: string | null;
 };
 type SocialPost = { image_url: string; caption: string; tag: string; post_url: string };
 type SocialConfig = {
@@ -46,7 +50,12 @@ function isCycleConfig(value: unknown): value is CycleConfig {
     && (value.game_2_image_url === null || isHttpsUrl(value.game_2_image_url, true))
     && typeof value.banner_subtitle === 'string' && !!value.banner_subtitle.trim() && value.banner_subtitle.length <= 200
     && typeof value.target_amount_usd === 'number' && Number.isFinite(value.target_amount_usd)
-    && value.target_amount_usd >= 1 && value.target_amount_usd <= 1000000;
+    && value.target_amount_usd >= 1 && value.target_amount_usd <= 1000000
+    && typeof value.current_amount_usd === 'number' && Number.isFinite(value.current_amount_usd)
+    && value.current_amount_usd >= 0 && value.current_amount_usd <= 1000000
+    && typeof value.voting_active === 'boolean'
+    && typeof value.voting_message === 'string' && !!value.voting_message.trim() && value.voting_message.length <= 200
+    && (value.voting_url === null || isHttpsUrl(value.voting_url, true));
 }
 
 function isSocialPost(value: unknown): value is SocialPost {
@@ -106,6 +115,9 @@ async function dashboard(supabase: ReturnType<typeof getSupabaseServerClient>) {
     grouped.set(key, participant);
   }
   const totalTickets = Array.from(grouped.values()).reduce((sum, participant) => sum + participant.ticket_count, 0);
+  const purchaseCount = entries?.length ?? 0;
+  const totalTicketsPerPurchase = (entries ?? []).reduce((sum, entry) => sum + Number(entry.ticket_count || 0), 0);
+  const maxTicketsPerPurchase = (entries ?? []).reduce((max, entry) => Math.max(max, Number(entry.ticket_count || 0)), 0);
   const participants = Array.from(grouped.values())
     .map((participant) => ({
       ...participant,
@@ -115,7 +127,15 @@ async function dashboard(supabase: ReturnType<typeof getSupabaseServerClient>) {
         : 0,
     }))
     .sort((a, b) => b.ticket_count - a.ticket_count || b.total_purchased_usd - a.total_purchased_usd);
-  return { cycle, participants, totalTickets, social };
+  return {
+    cycle,
+    participants,
+    totalTickets,
+    purchaseCount,
+    averageTicketsPerPurchase: purchaseCount > 0 ? Number((totalTicketsPerPurchase / purchaseCount).toFixed(2)) : 0,
+    maxTicketsPerPurchase,
+    social,
+  };
 }
 
 export async function GET(request: Request) {
@@ -181,9 +201,17 @@ export async function PATCH(request: Request) {
           game_2_image_url: cycle.game_2_image_url || null,
           banner_subtitle: cycle.banner_subtitle.trim(),
           target_amount_usd: cycle.target_amount_usd,
-        }).eq('id', cycle.id).eq('status', 'active').select('*').maybeSingle();
+          voting_active: cycle.voting_active,
+          voting_message: cycle.voting_message.trim(),
+          voting_url: cycle.voting_url || null,
+        }).eq('id', cycle.id).select('*').maybeSingle();
       if (cycleError) throw cycleError;
-      if (!updatedCycle) return NextResponse.json({ error: 'El ciclo ya no está activo; vuelve a cargar el panel.' }, { status: 409, headers });
+      if (!updatedCycle) return NextResponse.json({ error: 'El ciclo ya no existe; vuelve a cargar el panel.' }, { status: 409, headers });
+      const { error: progressError } = await supabase.rpc('set_community_raffle_progress', {
+        p_cycle_id: cycle.id,
+        p_current_amount_usd: cycle.current_amount_usd,
+      });
+      if (progressError) throw progressError;
     }
 
     const normalizedHandle = social.instagram_handle.startsWith('@') ? social.instagram_handle : `@${social.instagram_handle}`;

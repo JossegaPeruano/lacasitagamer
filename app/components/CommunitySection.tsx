@@ -18,6 +18,9 @@ type RaffleCycle = {
   current_amount_usd: number;
   status: 'active' | 'completed';
   winner_label: string | null;
+  voting_active: boolean;
+  voting_message: string;
+  voting_url: string | null;
 };
 type SocialPost = { image_url: string; caption: string; tag: string; post_url: string };
 type SocialConfig = {
@@ -172,6 +175,11 @@ export default function CommunitySection() {
             <div className="grid grid-cols-2 gap-1.5">
               {games.map((game, index) => <GameTile key={`${game.title}-${index}`} game={game} />)}
             </div>
+            {cycle?.voting_active && (
+              <a href={cycle.voting_url || social.instagram_url} target="_blank" rel="noopener noreferrer" className="mt-1 inline-flex max-w-full items-center gap-1 truncate text-[9px] font-bold text-pink-200 hover:text-white">
+                {cycle.voting_message || '¿Cuál será el próximo sorteo? Tú decides, vota en Instagram.'} <ArrowUpRight className="h-3 w-3 shrink-0" />
+              </a>
+            )}
           </div>
         </div>
 

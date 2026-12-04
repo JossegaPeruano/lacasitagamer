@@ -24,6 +24,12 @@ function isUuid(value: unknown): value is string {
     && /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(value);
 }
 
+function optionalIsoTimestamp(value: FormDataEntryValue | null) {
+  if (typeof value !== 'string' || value.length > 50 || !value.trim()) return null;
+  const timestamp = Date.parse(value);
+  return Number.isFinite(timestamp) ? new Date(timestamp).toISOString() : null;
+}
+
 function itemsMatch(stored: unknown, requested: SaleItem[]) {
   if (!Array.isArray(stored) || stored.length !== requested.length) return false;
   return stored.every((value, index) => {
@@ -138,6 +144,18 @@ export async function POST(request: Request) {
   const itemsValue = form.get('items');
   const discount = Number(form.get('discountUsd'));
   const bcvRate = Number(form.get('bcvRate'));
+  const submittedRateSource = form.get('rateSource');
+  const submittedRateProvider = form.get('rateProvider');
+  const rateSource = submittedRateSource === 'montosve' || submittedRateSource === 'fallback'
+    ? submittedRateSource
+    : null;
+  const rateProvider = submittedRateProvider === 'binance_p2p' || submittedRateProvider === 'dolarapi_paralelo'
+    ? submittedRateProvider
+    : null;
+  const rateProvenanceIsConsistent = (rateSource === 'montosve' && rateProvider === 'binance_p2p')
+    || (rateSource === 'fallback' && rateProvider === 'dolarapi_paralelo');
+  const exchangeRateUpdatedAt = optionalIsoTimestamp(form.get('rateUpdatedAt'));
+  const exchangeRateSourceUpdatedAt = optionalIsoTimestamp(form.get('rateSourceUpdatedAt'));
   const proof = form.get('paymentProof');
   let rawItems: unknown;
 
@@ -275,6 +293,10 @@ export async function POST(request: Request) {
       order_total: total,
       bcv_rate: Number(bcvRate.toFixed(4)),
       total_bs: Number((total * bcvRate).toFixed(2)),
+      exchange_rate_source: rateProvenanceIsConsistent ? rateSource : null,
+      exchange_rate_provider: rateProvenanceIsConsistent ? rateProvider : null,
+      exchange_rate_updated_at: exchangeRateUpdatedAt,
+      exchange_rate_source_updated_at: exchangeRateSourceUpdatedAt,
       payment_proof_path: uploadedProofPath,
     };
     const totalsByVariant = new Map<string, number>();
