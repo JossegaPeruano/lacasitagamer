@@ -249,14 +249,17 @@ export default function ProfilePage() {
   }
 
   if (authLoading) {
-    return <main className="mx-auto min-h-screen max-w-4xl px-4 py-16 text-center text-sm text-slate-400">Verificando tu sesión segura…</main>;
+    return <main className="flex min-h-screen items-center justify-center bg-[#070A10] px-4 py-16 text-center text-sm text-slate-400">Verificando tu sesión segura…</main>;
   }
 
   return (
-    <main className="mx-auto min-h-screen max-w-4xl px-4 py-8 text-slate-100 sm:py-12">
-      <Link href="/" className="mb-6 inline-flex items-center gap-2 text-sm font-semibold text-purple-300 transition hover:text-white">
-        <ArrowLeft className="h-4 w-4" /> Volver a La Casita Gamer
-      </Link>
+    <main className="relative isolate min-h-screen overflow-hidden bg-[#070A10] px-4 py-8 text-slate-100 sm:py-12">
+      <div className="pointer-events-none absolute -left-24 top-0 h-96 w-96 rounded-full bg-purple-600/10 blur-[140px]" />
+      <div className="pointer-events-none absolute -right-24 top-1/3 h-96 w-96 rounded-full bg-cyan-500/10 blur-[140px]" />
+      <div className="relative z-10 mx-auto max-w-4xl">
+        <Link href="/" className="mb-6 inline-flex items-center gap-2 text-sm font-semibold text-purple-300 transition hover:text-white">
+          <ArrowLeft className="h-4 w-4" /> Volver a La Casita Gamer
+        </Link>
 
       <section className="overflow-hidden rounded-3xl border border-purple-500/20 bg-gradient-to-br from-slate-900 via-[#101322] to-slate-950 shadow-2xl shadow-purple-950/20">
         <header className="border-b border-slate-800 px-5 py-6 sm:px-8">
@@ -387,6 +390,7 @@ export default function ProfilePage() {
           </div>
         )}
       </section>
+      </div>
     </main>
   );
 }

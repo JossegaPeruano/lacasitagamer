@@ -2078,7 +2078,7 @@ export default function App() {
               </div>
             </div>
             <div>
-              <span className="text-xl font-black tracking-wider bg-clip-text text-transparent bg-gradient-to-r from-white via-slate-100 to-purple-300">
+              <span className="text-base font-black tracking-wider bg-clip-text text-transparent bg-gradient-to-r from-white via-slate-100 to-purple-300 sm:text-xl">
                 LA CASITA<span className="text-purple-400"> GAMER</span>
               </span>
               <span className="block text-[9px] font-bold uppercase tracking-widest text-cyan-400 -mt-1">
@@ -2105,7 +2105,16 @@ export default function App() {
             </div>
           </div>
 
-          <div className="flex items-center gap-3">
+          <div className="flex shrink-0 items-center gap-1.5 sm:gap-3">
+            <button
+              type="button"
+              onClick={() => router.push('/perfil')}
+              aria-label="Mi cuenta"
+              className="inline-flex items-center gap-1.5 rounded-xl border border-cyan-500/30 bg-slate-900/80 px-2.5 py-2.5 text-[9px] font-black tracking-wide text-cyan-100 transition hover:border-purple-400 hover:bg-purple-950/60 hover:text-white sm:gap-2 sm:px-3 sm:text-[10px]"
+            >
+              <User className="h-4 w-4 shrink-0 text-purple-300" />
+              <span className="whitespace-nowrap">MI CUENTA</span>
+            </button>
             <button 
               onClick={() => setIsCartOpen(true)}
               className="relative p-2.5 bg-gradient-to-r from-purple-900/40 to-slate-900 border border-purple-500/40 rounded-xl hover:border-purple-400 transition shadow-md group"
