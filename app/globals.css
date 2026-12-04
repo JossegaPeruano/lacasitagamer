@@ -8,38 +8,47 @@
 }
 
 @keyframes loot-chest-pulse {
-  0%, 100% { opacity: .45; transform: scale(.92); }
-  50% { opacity: .9; transform: scale(1.08); }
+  0%, 100% { opacity: .25; transform: scale(.94); }
+  50% { opacity: .55; transform: scale(1.04); }
+}
+
+@keyframes loot-chest-float {
+  0%, 100% { transform: translateY(2px); }
+  50% { transform: translateY(-5px); }
 }
 
 @keyframes loot-coin-fall {
-  0% { opacity: 0; transform: translateY(-12px) rotate(0deg); }
-  15% { opacity: 1; }
-  85% { opacity: .9; }
-  100% { opacity: 0; transform: translateY(28px) rotate(180deg); }
+  0% { opacity: 0; transform: translateY(-18px) rotate(0deg); }
+  18% { opacity: .8; }
+  84% { opacity: .65; }
+  100% { opacity: 0; transform: translateY(24px) rotate(180deg); }
 }
 
 .loot-chest-glow {
   animation: loot-chest-pulse 2.8s ease-in-out infinite;
 }
 
+.loot-chest-glow + svg {
+  animation: loot-chest-float 3.2s ease-in-out infinite;
+}
+
 .loot-coin {
   position: absolute;
   z-index: 20;
-  top: 8px;
-  width: 7px;
-  height: 7px;
-  border: 1px solid rgb(254 243 199 / 80%);
+  top: 5px;
+  width: 6px;
+  height: 6px;
+  border: 1px solid rgb(254 243 199 / 65%);
   border-radius: 50%;
   background: linear-gradient(135deg, #fef08a, #f59e0b);
-  box-shadow: 0 0 8px rgb(250 204 21 / 80%);
-  animation: loot-coin-fall 1.8s ease-in infinite;
+  box-shadow: 0 0 6px rgb(250 204 21 / 60%);
+  animation: loot-coin-fall 2.8s ease-in infinite;
 }
 
-.loot-coin-1 { left: 36%; }
-.loot-coin-2 { left: 47%; }
-.loot-coin-3 { left: 58%; }
-.loot-coin-4 { left: 67%; }
+.loot-coin-1 { left: 30%; }
+.loot-coin-2 { left: 42%; }
+.loot-coin-3 { left: 56%; }
+.loot-coin-4 { left: 70%; }
 
 .community-energy-fill {
   position: relative;
@@ -58,6 +67,7 @@
 @media (prefers-reduced-motion: reduce) {
   .community-energy-fill::after,
   .loot-chest-glow,
+  .loot-chest-glow + svg,
   .loot-coin {
     animation: none;
   }

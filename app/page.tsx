@@ -1817,22 +1817,6 @@ export default function App() {
       } catch (storageError) {
         console.error('No se pudo guardar el resumen local de confirmación.', storageError);
       }
-      if (customerAuthEmail?.toLowerCase() !== customerEmail.toLowerCase()) {
-        try {
-          void getSupabaseBrowserClient().auth.signInWithOtp({
-            email: customerEmail,
-            options: {
-              emailRedirectTo: `${window.location.origin}/checkout/success?orderId=${encodeURIComponent(orderId)}`,
-            },
-          }).then(({ error }) => {
-            if (error) console.error('El pedido se guardó, pero no se pudo enviar el enlace de acceso.', error);
-          }).catch((error) => {
-            console.error('El pedido se guardó, pero no se pudo enviar el enlace de acceso.', error);
-          });
-        } catch (error) {
-          console.error('El pedido se guardó, pero no se pudo iniciar el envío del enlace de acceso.', error);
-        }
-      }
       if (customerAuthUser && (!authenticatedCustomer.name || !authenticatedCustomer.phone)) {
         void supabase.auth.updateUser({
           data: {
@@ -3310,10 +3294,10 @@ export default function App() {
             <ShoppingBag className="w-5 h-5" />
             <span className="text-[10px]">Carrito</span>
           </button>
-          <button onClick={() => setActiveTab('profile')} className={`flex flex-col items-center gap-1 ${activeTab === 'profile' ? 'text-purple-400' : 'text-slate-500'}`}>
+          <a href="/perfil" className={`flex flex-col items-center gap-1 ${activeTab === 'profile' ? 'text-purple-400' : 'text-slate-500'}`}>
             <User className="w-5 h-5" />
-            <span className="text-[10px]">Mis Keys</span>
-          </button>
+            <span className="text-[10px]">Perfil / Tickets</span>
+          </a>
         </div>
       </nav>
 

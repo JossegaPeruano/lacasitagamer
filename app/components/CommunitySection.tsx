@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { ArrowUpRight, Gift, Instagram, Ticket, Users } from 'lucide-react';
+import Link from 'next/link';
 import { getSupabaseBrowserClient } from '../../lib/supabase/browser';
 
 type GamePrize = { title: string; image_url: string | null };
@@ -39,8 +40,8 @@ const defaultGames: GamePrize[] = [
   { title: 'PlayStation Gift Card $10 USD', image_url: null },
 ];
 
-function LootChest({ progress }: { progress: number }) {
-  const coinCount = Math.min(4, Math.floor(progress / 20));
+function LootChest() {
+  const coinCount = 4;
   return (
     <div className="relative flex h-[68px] w-[76px] shrink-0 items-center justify-center">
       <div className="loot-chest-glow absolute inset-1 rounded-full bg-amber-400/15 blur-xl" />
@@ -55,10 +56,10 @@ function LootChest({ progress }: { progress: number }) {
             <stop offset="1" stopColor="#3b0764" />
           </linearGradient>
         </defs>
-        <path d="M17 37c0-15 13-27 31-27s31 12 31 27H17Z" fill="url(#loot-lid)" stroke="#fde68a" strokeWidth="3" />
-        <path d="M12 37h72v11H12z" fill="#fbbf24" stroke="#fef3c7" strokeWidth="2" />
-        <path d="M17 48h62l-5 27H22l-5-27Z" fill="url(#loot-body)" stroke="#c084fc" strokeWidth="3" />
-        <path d="M42 47h12v17H42z" rx="3" fill="#facc15" stroke="#fef3c7" strokeWidth="2" />
+        <path d="M17 37c0-15 13-27 31-27s31 12 31 27H17Z" fill="url(#loot-lid)" stroke="#d8b4fe" strokeOpacity=".55" strokeWidth="1.5" />
+        <path d="M12 37h72v11H12z" fill="#c084fc" fillOpacity=".85" stroke="#e9d5ff" strokeOpacity=".55" strokeWidth="1" />
+        <path d="M17 48h62l-5 27H22l-5-27Z" fill="url(#loot-body)" stroke="#c084fc" strokeOpacity=".65" strokeWidth="1.5" />
+        <path d="M42 47h12v17H42z" rx="3" fill="#facc15" fillOpacity=".8" stroke="#fef3c7" strokeOpacity=".5" strokeWidth="1" />
         <circle cx="48" cy="56" r="2" fill="#7c2d12" />
         <path d="M23 51h8v20h-8zm42 0h8v20h-8z" fill="#fbbf24" opacity=".9" />
       </svg>
@@ -138,8 +139,10 @@ export default function CommunitySection() {
   }, [refresh]);
 
   const progress = useMemo(() => {
-    if (!cycle || Number(cycle.target_amount_usd) <= 0) return 0;
-    return Math.min(100, Math.floor((Number(cycle.current_amount_usd) / Number(cycle.target_amount_usd)) * 100));
+    const target = Number(cycle?.target_amount_usd);
+    const current = Number(cycle?.current_amount_usd);
+    if (!Number.isFinite(target) || target <= 0 || !Number.isFinite(current) || current <= 0) return 0;
+    return Math.max(0, Math.min(100, Math.floor((current / target) * 100)));
   }, [cycle]);
   const games: GamePrize[] = cycle ? [
     { title: cycle.game_1_title, image_url: cycle.game_1_image_url },
@@ -161,7 +164,7 @@ export default function CommunitySection() {
         </header>
 
         <div className="relative mt-1 flex min-w-0 items-center gap-2 sm:gap-3">
-          <LootChest progress={progress} />
+          <LootChest />
           <div className="min-w-0 flex-1">
             <p className="mb-1 text-[9px] leading-tight text-slate-400 sm:text-[10px]">
               {cycle?.banner_subtitle || 'Estos dos juegos están en la bolsa de recompensas quincenal'}
@@ -174,14 +177,18 @@ export default function CommunitySection() {
 
         <div className="relative mt-2 grid grid-cols-[1fr_auto] items-center gap-x-3 gap-y-1">
           <div className="flex items-center justify-between gap-2 text-[9px]">
-            <span className="font-mono font-black text-white">{progress}%</span>
-            <span className="inline-flex items-center gap-1 text-slate-400"><Ticket className="h-3 w-3 text-cyan-300" /> {ticketCount} tickets</span>
+            <span className="font-mono font-black text-white">{Number.isFinite(progress) ? progress : 0}%</span>
+            <span className="inline-flex items-center gap-1 text-slate-400"><Ticket className="h-3 w-3 text-cyan-300" /> {Number.isFinite(ticketCount) ? ticketCount : 0} tickets</span>
           </div>
           <span className="row-span-2 rounded-md border border-emerald-400/15 bg-emerald-400/5 px-2 py-1 text-center text-[8px] font-bold leading-tight text-emerald-200 sm:text-[9px]">
             1 compra aprobada<br />= +tickets en la bolsa
           </span>
           <div role="progressbar" aria-valuenow={progress} aria-valuemin={0} aria-valuemax={100} aria-label="Progreso de la bolsa quincenal" className="h-2 overflow-hidden rounded-full bg-slate-800">
             <div className="community-energy-fill h-full rounded-full bg-gradient-to-r from-amber-400 via-fuchsia-500 to-purple-500 shadow-[0_0_12px_rgba(192,38,211,0.55)] transition-[width] duration-700" style={{ width: `${progress}%` }} />
+          </div>
+          <div className="col-span-2 flex items-center gap-3 text-[9px] font-bold">
+            <Link href="/perfil?tab=tickets" className="text-cyan-200 transition hover:text-white">Tus tickets</Link>
+            <Link href="/perfil?tab=transactions" className="text-purple-200 transition hover:text-white">Compras aprobadas</Link>
           </div>
         </div>
       </article>
