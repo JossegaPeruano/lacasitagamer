@@ -11,10 +11,11 @@ const uuidPattern = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}
 type JsonRecord = Record<string, unknown>;
 type CycleConfig = {
   id: string;
-  prize_title: string;
-  prize_image_url: string | null;
-  next_prize_title: string | null;
-  next_prize_image_url: string | null;
+  game_1_title: string;
+  game_1_image_url: string | null;
+  game_2_title: string;
+  game_2_image_url: string | null;
+  banner_subtitle: string;
   target_amount_usd: number;
 };
 type SocialPost = { image_url: string; caption: string; tag: string; post_url: string };
@@ -39,10 +40,11 @@ function isHttpsUrl(value: unknown, optional = false): boolean {
 function isCycleConfig(value: unknown): value is CycleConfig {
   return isRecord(value)
     && typeof value.id === 'string' && uuidPattern.test(value.id)
-    && typeof value.prize_title === 'string' && !!value.prize_title.trim() && value.prize_title.length <= 160
-    && (value.prize_image_url === null || isHttpsUrl(value.prize_image_url, true))
-    && (value.next_prize_title === null || (typeof value.next_prize_title === 'string' && value.next_prize_title.length <= 160))
-    && (value.next_prize_image_url === null || isHttpsUrl(value.next_prize_image_url, true))
+    && typeof value.game_1_title === 'string' && !!value.game_1_title.trim() && value.game_1_title.length <= 160
+    && (value.game_1_image_url === null || isHttpsUrl(value.game_1_image_url, true))
+    && typeof value.game_2_title === 'string' && !!value.game_2_title.trim() && value.game_2_title.length <= 160
+    && (value.game_2_image_url === null || isHttpsUrl(value.game_2_image_url, true))
+    && typeof value.banner_subtitle === 'string' && !!value.banner_subtitle.trim() && value.banner_subtitle.length <= 200
     && typeof value.target_amount_usd === 'number' && Number.isFinite(value.target_amount_usd)
     && value.target_amount_usd >= 1 && value.target_amount_usd <= 1000000;
 }
@@ -75,10 +77,45 @@ async function dashboard(supabase: ReturnType<typeof getSupabaseServerClient>) {
   if (socialError) throw socialError;
   const cycle = activeCycle ?? latestCycle;
   const { data: entries, error: entriesError } = cycle
-    ? await supabase.from('community_raffle_entries').select('order_id, buyer_label, ticket_count, created_at').eq('cycle_id', cycle.id).order('created_at', { ascending: true })
+    ? await supabase.from('community_raffle_entries')
+      .select('customer_key, customer_name, customer_email, customer_phone, order_total_usd, ticket_count')
+      .eq('cycle_id', cycle.id)
     : { data: [], error: null };
   if (entriesError) throw entriesError;
-  return { cycle, entries: entries ?? [], social };
+
+  const grouped = new Map<string, {
+    customer_key: string;
+    customer_name: string;
+    customer_email: string | null;
+    customer_phone: string | null;
+    total_purchased_usd: number;
+    ticket_count: number;
+  }>();
+  for (const entry of entries ?? []) {
+    const key = String(entry.customer_key);
+    const participant = grouped.get(key) ?? {
+      customer_key: key,
+      customer_name: entry.customer_name || 'Cliente',
+      customer_email: entry.customer_email,
+      customer_phone: entry.customer_phone,
+      total_purchased_usd: 0,
+      ticket_count: 0,
+    };
+    participant.total_purchased_usd += Number(entry.order_total_usd || 0);
+    participant.ticket_count += Number(entry.ticket_count || 0);
+    grouped.set(key, participant);
+  }
+  const totalTickets = Array.from(grouped.values()).reduce((sum, participant) => sum + participant.ticket_count, 0);
+  const participants = Array.from(grouped.values())
+    .map((participant) => ({
+      ...participant,
+      total_purchased_usd: Number(participant.total_purchased_usd.toFixed(2)),
+      probability_percent: totalTickets > 0
+        ? Number(((participant.ticket_count / totalTickets) * 100).toFixed(2))
+        : 0,
+    }))
+    .sort((a, b) => b.ticket_count - a.ticket_count || b.total_purchased_usd - a.total_purchased_usd);
+  return { cycle, participants, totalTickets, social };
 }
 
 export async function GET(request: Request) {
@@ -101,6 +138,31 @@ export async function PATCH(request: Request) {
   }
 
   const bodyRecord = isRecord(body) ? body : null;
+  const hasManualProgress = bodyRecord?.manualProgress !== undefined;
+  if (hasManualProgress) {
+    const progress = isRecord(bodyRecord.manualProgress) ? bodyRecord.manualProgress : null;
+    if (!progress || typeof progress.id !== 'string' || !uuidPattern.test(progress.id)
+      || typeof progress.current_amount_usd !== 'number'
+      || !Number.isFinite(progress.current_amount_usd)
+      || progress.current_amount_usd < 0
+      || progress.current_amount_usd > 1000000) {
+      return NextResponse.json({ error: 'El ajuste de progreso no es válido.' }, { status: 400, headers });
+    }
+
+    try {
+      const supabase = getSupabaseServerClient();
+      const { error } = await supabase.rpc('set_community_raffle_progress', {
+        p_cycle_id: progress.id,
+        p_current_amount_usd: progress.current_amount_usd,
+      });
+      if (error) throw error;
+      return NextResponse.json(await dashboard(supabase), { headers });
+    } catch (error) {
+      console.error('[api/admin/community] No se pudo ajustar el progreso del sorteo.', error);
+      return NextResponse.json({ error: 'No se pudo ajustar el progreso del sorteo.' }, { status: 500, headers });
+    }
+  }
+
   const hasCycleConfig = bodyRecord?.cycle !== undefined;
   const cycle = bodyRecord && bodyRecord.cycle !== undefined && isCycleConfig(bodyRecord.cycle) ? bodyRecord.cycle : null;
   const social = bodyRecord && isSocialConfig(bodyRecord.social) ? bodyRecord.social : null;
@@ -113,10 +175,11 @@ export async function PATCH(request: Request) {
     if (cycle) {
       const { data: updatedCycle, error: cycleError } = await supabase.from('community_raffle_cycles')
         .update({
-          prize_title: cycle.prize_title.trim(),
-          prize_image_url: cycle.prize_image_url || null,
-          next_prize_title: cycle.next_prize_title?.trim() || null,
-          next_prize_image_url: cycle.next_prize_image_url || null,
+          game_1_title: cycle.game_1_title.trim(),
+          game_1_image_url: cycle.game_1_image_url || null,
+          game_2_title: cycle.game_2_title.trim(),
+          game_2_image_url: cycle.game_2_image_url || null,
+          banner_subtitle: cycle.banner_subtitle.trim(),
           target_amount_usd: cycle.target_amount_usd,
         }).eq('id', cycle.id).eq('status', 'active').select('*').maybeSingle();
       if (cycleError) throw cycleError;
