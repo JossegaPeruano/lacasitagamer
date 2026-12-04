@@ -25,6 +25,8 @@ type PricingRow = {
   fallback_cost_usd: number | null;
 };
 
+const FIXED_PRICE_VARIANT_IDS = new Set(['v-s10-glo', 'v-ps5-us', 'v-ps10-us']);
+
 export async function POST(request: Request) {
   let body: { variantId?: unknown };
   try {
@@ -134,7 +136,7 @@ export async function POST(request: Request) {
 
     const finalUsd = Number((baseCostUsd * (1 + Number(pricing.profit_margin_percent) / 100)).toFixed(2));
     const finalBs = Math.ceil(finalUsd * rate);
-    if (body.variantId === 'v-s10-glo' && cheapest) {
+    if (body.variantId === 'v-s10-glo' && cheapest && !FIXED_PRICE_VARIANT_IDS.has(body.variantId)) {
       const { error: priceSaveError } = await supabase
         .from('product_pricing')
         .update({
@@ -166,6 +168,7 @@ export async function POST(request: Request) {
       bcv_rate: rate,
       final_bs: finalBs,
       used_fallback: cheapest === null,
+      catalog_price_locked: FIXED_PRICE_VARIANT_IDS.has(body.variantId),
     });
   } catch (error) {
     console.error('Error al comparar precios de proveedores:', error);

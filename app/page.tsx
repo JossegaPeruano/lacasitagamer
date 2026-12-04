@@ -4,6 +4,8 @@ import { useRouter } from 'next/navigation';
 import type { User as SupabaseUser } from '@supabase/supabase-js';
 import { getSupabaseBrowserClient } from '../lib/supabase/browser';
 import { isAdminUser } from '../lib/supabase/admin';
+import CommunitySection from './components/CommunitySection';
+import CommunityAdminPanel from './components/CommunityAdminPanel';
 import { SERVICE_FEE_USD } from '../lib/pricing/constants';
 import { 
   ShoppingCart, Search, Tag, Gamepad2, ShieldCheck, Flame, 
@@ -38,9 +40,8 @@ const MOCK_GAMES = [
     coverImage: "https://images.unsplash.com/photo-1612287230202-1ff1d85d1bdf?auto=format&fit=crop&q=80&w=600",
     description: "Recarga $10 en tu billetera de Steam para comprar juegos, contenidos y más.",
     tag: "POPULAR",
-    priceHistory30d: { lowest: 10.20, highest: 11.50, isLowest30d: true },
     variants: [
-      { id: "v-s10-glo", platform: "PC (Steam)", region: "Global", priceUsd: 10.99, stock: 45 }
+      { id: "v-s10-glo", platform: "PC (Steam)", region: "Global", priceUsd: 12.95, stock: 45 }
     ]
   },
   {
@@ -77,9 +78,8 @@ const MOCK_GAMES = [
     category: "Gift Cards",
     coverImage: "https://images.unsplash.com/photo-1606813907291-d86efa9b94db?auto=format&fit=crop&q=80&w=600",
     description: "Tarjeta prepagada de $5 USD para cuentas PlayStation Store Estados Unidos.",
-    priceHistory30d: { lowest: 6.50, highest: 6.50, isLowest30d: false },
     variants: [
-      { id: "v-ps5-us", platform: "PlayStation", region: "US Store", priceUsd: 6.50, stock: 25 }
+      { id: "v-ps5-us", platform: "PlayStation", region: "US Store", priceUsd: 7.33, stock: 25 }
     ]
   },
   {
@@ -89,9 +89,8 @@ const MOCK_GAMES = [
     category: "Gift Cards",
     coverImage: "https://images.unsplash.com/photo-1606813907291-d86efa9b94db?auto=format&fit=crop&q=80&w=600",
     description: "Tarjeta prepagada de $10 USD para cuentas PlayStation Store Estados Unidos.",
-    priceHistory30d: { lowest: 9.99, highest: 11.20, isLowest30d: false },
     variants: [
-      { id: "v-ps10-us", platform: "PlayStation", region: "US Store", priceUsd: 10.50, stock: 80 }
+      { id: "v-ps10-us", platform: "PlayStation", region: "US Store", priceUsd: 12.80, stock: 80 }
     ]
   },
   {
@@ -727,6 +726,7 @@ function getCustomerProfile(user: SupabaseUser | null) {
 
 type SupplierComparisonResult = {
   variant_id: string;
+  catalog_price_locked?: boolean;
   comparisons: Array<{
     supplier: string;
     url: string;
@@ -1654,14 +1654,16 @@ export default function App() {
       }
 
       setSupplierComparison(data as SupplierComparisonResult);
-      setCatalogPriceOverrides((previous) => ({
-        ...previous,
-        [data.variant_id]: {
-          final_usd: data.final_usd,
-          final_bs: data.final_bs,
-          bcv_rate: data.bcv_rate,
-        },
-      }));
+      if (!data.catalog_price_locked) {
+        setCatalogPriceOverrides((previous) => ({
+          ...previous,
+          [data.variant_id]: {
+            final_usd: data.final_usd,
+            final_bs: data.final_bs,
+            bcv_rate: data.bcv_rate,
+          },
+        }));
+      }
     } catch (error) {
       const message = error instanceof Error ? error.message : 'Error desconocido al consultar proveedores.';
       setSupplierComparisonError(message);
@@ -2133,6 +2135,14 @@ export default function App() {
                 >
                   Proveedores
                 </button>
+                <button
+                  onClick={() => setAdminTab('community')}
+                  className={`text-xs font-bold px-3 py-1.5 rounded-xl border transition ${
+                    adminTab === 'community' ? 'bg-purple-600 border-purple-400 text-white' : 'bg-slate-950 border-slate-800 text-slate-400'
+                  }`}
+                >
+                  Comunidad
+                </button>
                 <button 
                   onClick={handleAdminLogout}
                   className="bg-red-600/30 hover:bg-red-600 text-white text-xs font-bold px-3 py-1.5 rounded-xl border border-red-500/50 transition flex items-center gap-1"
@@ -2343,6 +2353,8 @@ export default function App() {
                   </div>
                 </div>
               </div>
+            ) : adminTab === 'community' ? (
+              <CommunityAdminPanel />
             ) : (
               <section className="space-y-5">
                 <div>
@@ -2388,6 +2400,11 @@ export default function App() {
 
                 {supplierComparison && (
                   <div className="space-y-4 rounded-2xl border border-slate-800 bg-slate-950 p-4">
+                    {supplierComparison.catalog_price_locked && (
+                      <p className="rounded-lg border border-cyan-500/20 bg-cyan-950/20 px-3 py-2 text-xs text-cyan-200">
+                        Comparación referencial: esta variante tiene precio fijo y no modifica el precio del catálogo.
+                      </p>
+                    )}
                     <div className="flex flex-wrap justify-between gap-2 text-sm">
                       <span className="text-slate-300">
                         Costo base:{' '}
@@ -2692,6 +2709,8 @@ export default function App() {
               )}
             </div>
 
+            <CommunitySection />
+
             {/* CATEGORÍAS */}
             <section className="space-y-4">
               <h2 className="text-lg font-bold text-white flex items-center gap-2">
@@ -2805,7 +2824,9 @@ export default function App() {
                 {filteredProducts.map((game) => {
                   const activeVariantId = selectedVariants[game.id] || game.variants[0].id;
                   const activeVariant = game.variants.find(v => v.id === activeVariantId) || game.variants[0];
-                  const history = game.priceHistory30d || { lowest: activeVariant.priceUsd * 0.95, highest: activeVariant.priceUsd * 1.15, isLowest30d: false };
+                  const hasPriceHistory = Boolean(game.priceHistory30d);
+                  const currentPriceUsd = priceForVariant(activeVariant);
+                  const history = game.priceHistory30d || { lowest: currentPriceUsd * 0.95, highest: currentPriceUsd * 1.15, isLowest30d: false };
 
                   return (
                     <div 
@@ -2844,7 +2865,7 @@ export default function App() {
                           {/* SECCIÓN DE ANALÍTICAS INTERACTIVAS DEL PRECIO (MÍN / MÁX EN 30 DÍAS) */}
                           <div className="bg-slate-950/80 p-2.5 rounded-xl border border-slate-800/80 space-y-1 text-xs">
                             <div className="flex justify-between items-center text-[10px] text-slate-400">
-                              <span className="flex items-center gap-1"><BarChart3 className="w-3 h-3 text-purple-400" /> Rango 30 días (API Sync):</span>
+                              <span className="flex items-center gap-1"><BarChart3 className="w-3 h-3 text-purple-400" /> {hasPriceHistory ? 'Rango 30 días (API Sync):' : 'Rango estimado:'}</span>
                               <span className="font-mono text-emerald-400 font-bold">${history.lowest.toFixed(2)} - ${history.highest.toFixed(2)}</span>
                             </div>
                             <div className="w-full bg-slate-900 h-1.5 rounded-full overflow-hidden flex">

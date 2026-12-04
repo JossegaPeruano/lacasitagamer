@@ -7,6 +7,10 @@
 
 Las URLs solo se consultan en HTTPS y los hosts están limitados a `g2a.com`, `eneba.com` y `eldorado.gg`. La extracción HTML puede no funcionar si un proveedor cambia su página o bloquea solicitudes; en ese caso se usa `fallback_cost_usd`, cuando está configurado. El enlace de compra abre el sitio del proveedor para que una persona revise y complete su compra.
 
+## Precios fijos de tarjetas PSN y Steam
+
+Ejecuta `migrations/20261204000200_set_fixed_gift_card_prices.sql` para fijar `v-ps5-us` en USD 7.33, `v-ps10-us` en USD 12.80 y `v-s10-glo` en USD 12.95 con la última tasa USD guardada. Estas variantes quedan fuera de la sincronización automática de costos para conservar esos precios; las rutas de actualización de tasa continúan recalculando sus equivalentes en Bs.
+
 ## Tasa Binance P2P
 
 1. Ejecuta `migrations/20261109160000_binance_exchange_rate.sql` en el SQL Editor de Supabase para crear el caché privado de tasas.
@@ -64,3 +68,9 @@ El checkout separa el precio de los productos del cargo de servicio de USD 0.40.
 6. Verifica que `supabase_realtime` esté habilitada y que las conexiones Broadcast estén permitidas. La cuenta admin debe cumplir la política (rol `admin` en `app_metadata` o email administrativo configurado). La migración `20261110220000_orders_realtime.sql` y `/api/orders` corresponden al flujo anterior basado en `orders`; ya no son necesarios para pedidos nuevos.
 7. El servidor valida y guarda comprobantes PNG/JPG/WebP de hasta 5 MB; el panel admin genera enlaces firmados temporales para verlos. No se conceden permisos públicos al bucket. El checkout muestra los datos de Pago Móvil configurados en la interfaz (Banco Provincial, cédula/RIF y teléfono) con botones para copiar. No se incluyó una dirección/UID de Binance porque debe confirmarse y configurarse por un canal seguro antes de recibir USDT.
 8. Después de desplegar el checkout servidor, aplica `migrations/20261127000200_server_side_sales_checkout.sql` para retirar los permisos y políticas heredados de inserción/lectura pública y carga directa de comprobantes. Se conserva la lectura autenticada necesaria para que Realtime notifique a administradores; el GET de pedidos del panel usa la ruta protegida del servidor.
+
+## Bolsa comunitaria e Instagram
+
+Ejecuta `migrations/20261204000100_community_raffle_social_widget.sql` en el SQL Editor de Supabase después de las migraciones de ventas, en particular `20261110230000_sales_checkout.sql` y `20261110231500_sales_manual_fulfillment.sql`. La migración crea y siembra el ciclo inicial y el widget social, publica sus cambios en `supabase_realtime` y limita las escrituras a `service_role`.
+
+Cada fila de `public.sales` que pase por primera vez a `aprobado` o `completado` acredita su `total` una sola vez en la bolsa activa. Los pedidos multítem reciben un ticket base por `order_id`; el nombre se guarda censurado. En **Administración → Comunidad**, edita premios, meta y publicaciones; al llegar a la meta puedes sortear al azar y luego iniciar el siguiente ciclo. Configura `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY` y `SUPABASE_SERVICE_ROLE_KEY` en los entornos correspondientes; la clave de servicio solo se usa en servidor.

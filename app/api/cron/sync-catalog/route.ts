@@ -15,24 +15,9 @@ export const maxDuration = 30;
 
 const ENEBA_CATALOG_PRODUCTS = [
   {
-    product_id: 'g-steam-10',
-    variant_id: 'v-s10-glo',
-    url: 'https://www.eneba.com/latam/steam-gift-card-steam-wallet-gift-card-10-usd-steam-key-united-states',
-  },
-  {
-    product_id: 'g-psn-10',
-    variant_id: 'v-ps10-us',
-    url: 'https://www.eneba.com/latam/psn-playstation-network-card-10-usd-usa-psn-key-united-states',
-  },
-  {
     product_id: 'g-psn-75',
     variant_id: 'v-ps75-us',
     url: 'https://www.eneba.com/latam/psn-playstation-network-card-75-usd-usa-psn-key-united-states',
-  },
-  {
-    product_id: 'g-psn-5',
-    variant_id: 'v-ps5-us',
-    url: 'https://www.eneba.com/latam/psn-playstation-network-card-5-usd-usa-psn-key-united-states',
   },
 ] as const;
 
