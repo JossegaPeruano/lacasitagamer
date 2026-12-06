@@ -2,8 +2,36 @@ import type { Metadata } from 'next';
 import './globals.css';
 
 export const metadata: Metadata = {
-  title: 'La Casita Gamer',
-  description: 'Tienda de juegos y tarjetas digitales.',
+  title: {
+    default: 'La Casita Gamer | Recargas y Gift Cards en Venezuela',
+    template: '%s | La Casita Gamer',
+  },
+  description:
+    'Compra recargas y gift cards digitales en Venezuela: Steam, PlayStation, Xbox y Roblox. Paga con Pago Móvil o USDT.',
+  keywords: [
+    'recargas gamer Venezuela',
+    'gift cards Venezuela',
+    'Pago Móvil',
+    'USDT',
+    'Steam',
+    'PlayStation',
+    'Xbox',
+    'Roblox',
+  ],
+  openGraph: {
+    title: 'La Casita Gamer | Recargas y Gift Cards en Venezuela',
+    description:
+      'Recargas y gift cards digitales de Steam, PlayStation, Xbox y Roblox en Venezuela. Pago Móvil y USDT.',
+    locale: 'es_VE',
+    siteName: 'La Casita Gamer',
+    type: 'website',
+  },
+  twitter: {
+    card: 'summary',
+    title: 'La Casita Gamer | Recargas y Gift Cards en Venezuela',
+    description:
+      'Recargas y gift cards digitales de Steam, PlayStation, Xbox y Roblox en Venezuela. Pago Móvil y USDT.',
+  },
 };
 
 export default function RootLayout({

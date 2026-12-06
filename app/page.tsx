@@ -694,6 +694,73 @@ const STORE_CATALOG = MOCK_GAMES.filter((game) => [
   'g-roblox-75',
 ].includes(game.id));
 
+type StoreProduct = (typeof MOCK_GAMES)[number];
+type StoreVariant = StoreProduct['variants'][number];
+
+function getProductCardDescription(game: StoreProduct, variant: StoreVariant): string {
+  const amountMatch = game.title.match(/\$\s*([\d,]+(?:\.\d{1,2})?)\s*(?:USD)?/i);
+  const amount = amountMatch ? `$${amountMatch[1]} USD` : null;
+  const title = game.title.toLowerCase();
+  const platform = variant.platform.toLowerCase();
+
+  if (game.category === 'Gift Cards' && platform.includes('steam')) {
+    return `Recarga directa a tu cuenta Steam${amount ? ` de ${amount}` : ''} solo con tu ID, sin claves ni contraseñas.`;
+  }
+
+  if (game.category === 'Gift Cards' && (platform.includes('playstation') || title.includes('playstation'))) {
+    return `Código/clave de PlayStation${amount ? ` (${amount})` : ''} que tú mismo canjeas; te llega directo a tu WhatsApp.`;
+  }
+
+  if (game.category === 'Gift Cards' && title.includes('xbox')) {
+    return `Código/clave de Xbox${amount ? ` (${amount})` : ''} que tú mismo canjeas en tu cuenta de forma rápida.`;
+  }
+
+  if (title.includes('roblox') || title.includes('robux') || platform.includes('roblox')) {
+    const robuxMatch = game.title.match(/([\d,]+)\s*Robux/i);
+    if (robuxMatch) {
+      return `Código de recarga de Roblox para canjear en tu cuenta y sumar ${robuxMatch[1]} Robux.`;
+    }
+    return `Gift card de Roblox${amount ? ` (${amount})` : ''} para canjear en tu cuenta y sumar saldo o Robux.`;
+  }
+
+  return game.description || `Producto de ${game.category}: ${game.title}.`;
+}
+
+const STRUCTURED_DATA = {
+  '@context': 'https://schema.org',
+  '@graph': [
+    {
+      '@type': 'Organization',
+      name: 'La Casita Gamer',
+      description:
+        'Tienda de recargas y gift cards digitales para jugadores en Venezuela, con opciones de Pago Móvil y USDT.',
+      areaServed: {
+        '@type': 'Country',
+        name: 'Venezuela',
+      },
+    },
+    {
+      '@type': 'WebSite',
+      name: 'La Casita Gamer',
+      inLanguage: 'es-VE',
+    },
+    {
+      '@type': 'ItemList',
+      name: 'Gift cards y recargas gamer',
+      itemListElement: STORE_CATALOG.map((game, index) => ({
+        '@type': 'ListItem',
+        position: index + 1,
+        item: {
+          '@type': 'Product',
+          name: game.title,
+          description: getProductCardDescription(game, game.variants[0]),
+          category: game.category,
+        },
+      })),
+    },
+  ],
+};
+
 const CATEGORIES = [
   { name: 'Todos', icon: Gamepad2, color: 'from-violet-500 to-purple-600' },
   { name: 'Gift Cards', icon: Tag, color: 'from-blue-500 to-cyan-500' },
@@ -2031,6 +2098,12 @@ export default function App() {
 
   return (
     <div className="min-h-screen bg-[#070A10] text-slate-100 font-sans pb-20 md:pb-10 selection:bg-purple-600 selection:text-white">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify(STRUCTURED_DATA).replace(/</g, '\\u003c'),
+        }}
+      />
       
       {/* GLOW DE FONDO */}
       <div className="fixed top-0 left-1/4 w-96 h-96 bg-purple-600/10 rounded-full blur-[140px] pointer-events-none" />
@@ -2886,7 +2959,7 @@ export default function App() {
                       className="scroll-mt-24 bg-slate-900/90 border border-slate-800 hover:border-purple-500/50 rounded-2xl overflow-hidden shadow-lg transition flex flex-col justify-between"
                     >
                       <div>
-                        <div className="relative h-48 overflow-hidden bg-slate-950">
+                        <div className="relative h-40 overflow-hidden bg-slate-950">
                           <img 
                             src={game.coverImage} 
                             alt={game.title} 
@@ -2910,11 +2983,14 @@ export default function App() {
                           </div>
                         </div>
 
-                        <div className="p-4 space-y-3">
+                        <div className="p-3 space-y-2.5">
                           <h3 className="font-bold text-white text-base line-clamp-2">{game.title}</h3>
+                          <p className="text-xs leading-5 text-slate-400 line-clamp-2">
+                            {getProductCardDescription(game, activeVariant)}
+                          </p>
 
                           {/* SECCIÓN DE ANALÍTICAS INTERACTIVAS DEL PRECIO (MÍN / MÁX EN 30 DÍAS) */}
-                          <div className="bg-slate-950/80 p-2.5 rounded-xl border border-slate-800/80 space-y-1 text-xs">
+                          <div className="bg-slate-950/80 p-2 rounded-xl border border-slate-800/80 space-y-1 text-xs">
                             <div className="flex justify-between items-center text-[10px] text-slate-400">
                               <span className="flex items-center gap-1"><BarChart3 className="w-3 h-3 text-purple-400" /> {hasPriceHistory ? 'Rango 30 días (API Sync):' : 'Rango estimado:'}</span>
                               <span className="font-mono text-emerald-400 font-bold">${history.lowest.toFixed(2)} - ${history.highest.toFixed(2)}</span>
@@ -2924,8 +3000,11 @@ export default function App() {
                             </div>
                           </div>
 
-                          <div className="pt-1 space-y-1">
-                            <span className="text-[10px] uppercase font-bold text-slate-400">Variante:</span>
+                          <div className="space-y-1">
+                            <span className="text-[10px] uppercase font-bold text-slate-400">
+                              CATEGORÍA: {game.category}
+                            </span>
+                            <span className="block text-[10px] uppercase font-bold text-slate-500">Plataforma:</span>
                             <div className="flex flex-wrap gap-1.5">
                               {game.variants.map((v) => (
                                 <button
@@ -2945,7 +3024,7 @@ export default function App() {
                         </div>
                       </div>
 
-                      <div className="p-4 pt-2 border-t border-slate-800/60 flex items-center justify-between">
+                      <div className="p-3 pt-2 border-t border-slate-800/60 flex items-center justify-between">
                         <div>
                           {/* PRECIO PRIMARIO EN BOLÍVARES (Bs.) */}
                           <span className="text-xl font-black text-cyan-300 font-mono block">
