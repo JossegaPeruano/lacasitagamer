@@ -45,6 +45,10 @@ Ejecuta `migrations/20261202000200_add_roblox_xbox_psn_gift_cards.sql` para regi
 
 Ejecuta `migrations/20261202000100_add_steam_5_and_reprice_steam_20.sql` para registrar Steam Gift Card $5 USD a $7.33 y actualizar la tarjeta Steam $20 USD existente a $22.80. La migración fija esos precios USD y deja sin costo base las dos variantes para que las sincronizaciones automáticas de márgenes no los reemplacen. `final_price_bs` se calcula con la tasa USD vigente si existe; `/api/bcv-rate` actualiza la conversión cuando cambia la tasa.
 
+## Netflix y Nintendo eShop
+
+Ejecuta `migrations/20261206000100_add_netflix_and_nintendo_eshop_cards.sql` para registrar Netflix Gift Card $15 USD a $17.60, Nintendo eShop $5 a $7.95 y $65 a $68.10, y actualizar el precio de la variante Nintendo eShop $10 existente a $13.90. Las filas usan `public.product_pricing`, que alimenta `/api/product-prices`; guardan el precio fijo USD y su conversión Bs. con la tasa actual disponible, y `/api/bcv-rate` recalcula Bs. cuando la tasa cambia. Los datos visibles y las imágenes locales del catálogo están en `app/page.tsx` y `public/images/`. Este proyecto no define una tabla `public.products`; la migración actualiza su `image_url` de Roblox solo si esa tabla y una columna de imagen están presentes en el entorno Supabase.
+
 1. Ejecuta `migrations/20261110140000_steam_offer_pricing.sql` y `migrations/20261110150000_steam_margin_33.sql` para guardar vendedor y enlace directo por oferta, el precio ganador, el margen aplicado y el total en Bs. La segunda migración fija el margen de `v-s10-glo` en 33%. La primera también fija las URLs públicas de Eneba y G2A para esa variante.
 2. Las comparaciones se realizan desde la herramienta administrativa de proveedores; el endpoint `/api/cron/test-steam` ya no consulta Eneba ni G2A.
 3. El parser de proveedores solo acepta ofertas no patrocinadas presentes en estado JSON público cuya moneda USD se pueda verificar. No simula un navegador ni sortea desafíos; si la página no expone ofertas parseables, informa proveedor no disponible y no actualiza el precio ganador.

@@ -7,7 +7,7 @@ export const metadata: Metadata = {
     template: '%s | La Casita Gamer',
   },
   description:
-    'Compra recargas y gift cards digitales en Venezuela: Steam, PlayStation, Xbox y Roblox. Paga con Pago Móvil o USDT.',
+    'Compra recargas y gift cards digitales en Venezuela: Steam, PlayStation, Xbox, Roblox, Netflix y Nintendo eShop. Paga con Pago Móvil o USDT.',
   keywords: [
     'recargas gamer Venezuela',
     'gift cards Venezuela',
@@ -17,11 +17,13 @@ export const metadata: Metadata = {
     'PlayStation',
     'Xbox',
     'Roblox',
+    'Netflix',
+    'Nintendo eShop',
   ],
   openGraph: {
     title: 'La Casita Gamer | Recargas y Gift Cards en Venezuela',
     description:
-      'Recargas y gift cards digitales de Steam, PlayStation, Xbox y Roblox en Venezuela. Pago Móvil y USDT.',
+      'Recargas y gift cards digitales de Steam, PlayStation, Xbox, Roblox, Netflix y Nintendo eShop en Venezuela. Pago Móvil y USDT.',
     locale: 'es_VE',
     siteName: 'La Casita Gamer',
     type: 'website',
@@ -30,7 +32,7 @@ export const metadata: Metadata = {
     card: 'summary',
     title: 'La Casita Gamer | Recargas y Gift Cards en Venezuela',
     description:
-      'Recargas y gift cards digitales de Steam, PlayStation, Xbox y Roblox en Venezuela. Pago Móvil y USDT.',
+      'Recargas y gift cards digitales de Steam, PlayStation, Xbox, Roblox, Netflix y Nintendo eShop en Venezuela. Pago Móvil y USDT.',
   },
 };
 

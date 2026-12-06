@@ -145,15 +145,25 @@ const MOCK_GAMES = [
     ]
   },
   {
+    id: "g-nin-5",
+    title: "Nintendo eShop Card $5 USD",
+    slug: "nintendo-eshop-card-5-usd",
+    category: "Gift Cards",
+    coverImage: "/images/nintendo-eshop.svg",
+    description: "Código digital de Nintendo eShop ($5 USD) que recibes y canjeas tú mismo directamente en tu cuenta.",
+    variants: [
+      { id: "v-n5-us", platform: "Nintendo Switch", region: "US Store", priceUsd: 7.95, stock: 25 }
+    ]
+  },
+  {
     id: "g-nin-10",
     title: "Nintendo eShop Card $10 USD",
     slug: "nintendo-eshop-card-10-usd",
     category: "Gift Cards",
-    coverImage: "https://images.unsplash.com/photo-1578303512597-81e6cc155b3e?auto=format&fit=crop&q=80&w=600",
-    description: "Añade saldo eShop a tu Nintendo Switch para comprar juegos indies y expansiones.",
-    priceHistory30d: { lowest: 10.50, highest: 11.80, isLowest30d: true },
+    coverImage: "/images/nintendo-eshop.svg",
+    description: "Código digital de Nintendo eShop ($10 USD) que recibes y canjeas tú mismo directamente en tu cuenta.",
     variants: [
-      { id: "v-n10-us", platform: "Nintendo Switch", region: "US Store", priceUsd: 10.75, stock: 25 }
+      { id: "v-n10-us", platform: "Nintendo Switch", region: "US Store", priceUsd: 13.90, stock: 25 }
     ]
   },
   {
@@ -161,7 +171,7 @@ const MOCK_GAMES = [
     title: "Nintendo eShop Card $20 USD",
     slug: "nintendo-eshop-card-20-usd",
     category: "Gift Cards",
-    coverImage: "https://images.unsplash.com/photo-1578303512597-81e6cc155b3e?auto=format&fit=crop&q=80&w=600",
+    coverImage: "/images/nintendo-eshop.svg",
     description: "Saldo digital de $20 USD para la eShop oficial de Nintendo.",
     priceHistory30d: { lowest: 20.00, highest: 22.50, isLowest30d: false },
     variants: [
@@ -173,11 +183,22 @@ const MOCK_GAMES = [
     title: "Nintendo eShop Card $50 USD",
     slug: "nintendo-eshop-card-50-usd",
     category: "Gift Cards",
-    coverImage: "https://images.unsplash.com/photo-1578303512597-81e6cc155b3e?auto=format&fit=crop&q=80&w=600",
+    coverImage: "/images/nintendo-eshop.svg",
     description: "Gift Card de $50 USD para descargas directas en tu Nintendo Switch.",
     priceHistory30d: { lowest: 50.50, highest: 56.00, isLowest30d: true },
     variants: [
       { id: "v-n50-us", platform: "Nintendo Switch", region: "US Store", priceUsd: 52.00, stock: 15 }
+    ]
+  },
+  {
+    id: "g-nin-65",
+    title: "Nintendo eShop Card $65 USD",
+    slug: "nintendo-eshop-card-65-usd",
+    category: "Gift Cards",
+    coverImage: "/images/nintendo-eshop.svg",
+    description: "Código digital de Nintendo eShop ($65 USD) que recibes y canjeas tú mismo directamente en tu cuenta.",
+    variants: [
+      { id: "v-n65-us", platform: "Nintendo Switch", region: "US Store", priceUsd: 68.10, stock: 25 }
     ]
   },
   {
@@ -219,7 +240,7 @@ const MOCK_GAMES = [
     title: "Roblox Gift Card $10 USD",
     slug: "roblox-gift-card-10-usd",
     category: "Gift Cards",
-    coverImage: "https://images.unsplash.com/photo-1614680376593-902f749f7b2c?auto=format&fit=crop&q=80&w=600",
+    coverImage: "/images/roblox-gift-card.svg",
     description: "Tarjeta de regalo Roblox de $10 USD para agregar saldo a tu cuenta.",
     variants: [
       { id: "v-rb10-us", platform: "Roblox", region: "Global", priceUsd: 13.20, stock: 50 }
@@ -230,7 +251,7 @@ const MOCK_GAMES = [
     title: "Roblox Gift Card $20 USD",
     slug: "roblox-gift-card-20-usd",
     category: "Gift Cards",
-    coverImage: "https://images.unsplash.com/photo-1614680376593-902f749f7b2c?auto=format&fit=crop&q=80&w=600",
+    coverImage: "/images/roblox-gift-card.svg",
     description: "Tarjeta de regalo Roblox de $20 USD para agregar saldo a tu cuenta.",
     variants: [
       { id: "v-rb20-us", platform: "Roblox", region: "Global", priceUsd: 22.80, stock: 45 }
@@ -241,7 +262,7 @@ const MOCK_GAMES = [
     title: "Roblox Gift Card $75 USD",
     slug: "roblox-gift-card-75-usd",
     category: "Gift Cards",
-    coverImage: "https://images.unsplash.com/photo-1614680376593-902f749f7b2c?auto=format&fit=crop&q=80&w=600",
+    coverImage: "/images/roblox-gift-card.svg",
     description: "Tarjeta de regalo Roblox de $75 USD para agregar saldo a tu cuenta.",
     variants: [
       { id: "v-rb75-us", platform: "Roblox", region: "Global", priceUsd: 78.70, stock: 25 }
@@ -339,7 +360,7 @@ const MOCK_GAMES = [
     title: "Roblox - 800 Robux Card",
     slug: "roblox-800-robux",
     category: "Monedas",
-    coverImage: "https://images.unsplash.com/photo-1614680376593-902f749f7b2c?auto=format&fit=crop&q=80&w=600",
+    coverImage: "/images/roblox-gift-card.svg",
     description: "Tarjeta de regalo oficial de 800 Robux para accesorios y ventajas.",
     priceHistory30d: { lowest: 9.99, highest: 11.50, isLowest30d: false },
     variants: [
@@ -351,7 +372,7 @@ const MOCK_GAMES = [
     title: "Roblox - 2,000 Robux Card",
     slug: "roblox-2000-robux",
     category: "Monedas",
-    coverImage: "https://images.unsplash.com/photo-1614680376593-902f749f7b2c?auto=format&fit=crop&q=80&w=600",
+    coverImage: "/images/roblox-gift-card.svg",
     description: "Código de 2,000 Robux para cuenta personal de Roblox.",
     priceHistory30d: { lowest: 24.50, highest: 28.00, isLowest30d: true },
     variants: [
@@ -457,6 +478,17 @@ const MOCK_GAMES = [
     priceHistory30d: { lowest: 9.50, highest: 11.00, isLowest30d: false },
     variants: [
       { id: "v-nitro1m-glo", platform: "Multiplataforma", region: "Global", priceUsd: 9.99, stock: 50 }
+    ]
+  },
+  {
+    id: "g-netflix-15",
+    title: "Netflix Gift Card $15 USD",
+    slug: "netflix-gift-card-15-usd",
+    category: "Suscripciones",
+    coverImage: "/images/netflix-streaming.svg",
+    description: "Código recargable que no vence (rinde hasta 3 meses en plan básico). No cambias clave, correo ni pierdes tu progreso.",
+    variants: [
+      { id: "v-netflix-15", platform: "Netflix", region: "Digital", priceUsd: 17.60, stock: 50 }
     ]
   },
   {
@@ -692,16 +724,36 @@ const STORE_CATALOG = MOCK_GAMES.filter((game) => [
   'g-roblox-10',
   'g-roblox-20',
   'g-roblox-75',
+  'g-netflix-15',
+  'g-nin-5',
+  'g-nin-10',
+  'g-nin-65',
 ].includes(game.id));
 
 type StoreProduct = (typeof MOCK_GAMES)[number];
 type StoreVariant = StoreProduct['variants'][number];
+
+const PRODUCT_IMAGE_FALLBACK = '/images/product-image-fallback.svg';
+
+function handleProductImageError(event: React.SyntheticEvent<HTMLImageElement>) {
+  const image = event.currentTarget;
+  image.onerror = null;
+  image.src = PRODUCT_IMAGE_FALLBACK;
+}
 
 function getProductCardDescription(game: StoreProduct, variant: StoreVariant): string {
   const amountMatch = game.title.match(/\$\s*([\d,]+(?:\.\d{1,2})?)\s*(?:USD)?/i);
   const amount = amountMatch ? `$${amountMatch[1]} USD` : null;
   const title = game.title.toLowerCase();
   const platform = variant.platform.toLowerCase();
+
+  if (game.category === 'Suscripciones' && title.includes('netflix')) {
+    return 'Código recargable que no vence (rinde hasta 3 meses en plan básico). No cambias clave, correo ni pierdes tu progreso.';
+  }
+
+  if (game.category === 'Gift Cards' && title.includes('nintendo eshop')) {
+    return `Código digital de Nintendo eShop (${amount}) que recibes y canjeas tú mismo directamente en tu cuenta.`;
+  }
 
   if (game.category === 'Gift Cards' && platform.includes('steam')) {
     return `Recarga directa a tu cuenta Steam${amount ? ` de ${amount}` : ''} solo con tu ID, sin claves ni contraseñas.`;
@@ -2086,6 +2138,7 @@ export default function App() {
         else if (subLower === 'fc points') matchesSubCategory = titleLower.includes('fc points') || titleLower.includes('fifa');
         else if (subLower === 'league of legends') matchesSubCategory = titleLower.includes('league of legends') || titleLower.includes('riot');
         else if (subLower === 'cod points') matchesSubCategory = titleLower.includes('call of duty') || titleLower.includes('cp points');
+        else if (subLower === 'netflix') matchesSubCategory = titleLower.includes('netflix');
       }
 
       const matchesPlatform = selectedPlatformFilter === 'Todas' || 
@@ -2793,6 +2846,7 @@ export default function App() {
                   <img 
                     src={heroItems[currentSlide].bannerImage || heroItems[currentSlide].coverImage} 
                     alt={heroItems[currentSlide].title} 
+                    onError={handleProductImageError}
                     className="w-full h-full object-cover object-center transform scale-105 group-hover:scale-100 transition-transform duration-700 filter brightness-90"
                   />
                   <div className="absolute inset-0 bg-gradient-to-t from-[#070A10] via-[#070A10]/60 to-transparent" />
@@ -2920,7 +2974,7 @@ export default function App() {
                     <Play className="w-3.5 h-3.5 text-indigo-400" /> Filtrar por Servicio / Consola:
                   </p>
                   <div className="flex flex-wrap gap-2">
-                    {['Todas', 'PlayStation Plus', 'Xbox Game Pass', 'Discord Nitro', 'EA Play', 'Anime & Streaming'].map((sub) => (
+                    {['Todas', 'PlayStation Plus', 'Xbox Game Pass', 'Discord Nitro', 'EA Play', 'Netflix', 'Anime & Streaming'].map((sub) => (
                       <button
                         key={sub}
                         onClick={() => setSelectedSubCategory(sub)}
@@ -2963,6 +3017,7 @@ export default function App() {
                           <img 
                             src={game.coverImage} 
                             alt={game.title} 
+                            onError={handleProductImageError}
                             className="w-full h-full object-cover group-hover:scale-105 transition"
                           />
 
@@ -3437,7 +3492,12 @@ export default function App() {
             <div className="flex-1 overflow-y-auto py-4 space-y-4">
               {cart.map(item => (
                 <div key={item.cartItemId} className="flex gap-3 bg-slate-900/60 p-3 rounded-xl border border-slate-800">
-                  <img src={item.coverImage} alt={item.title} className="w-14 h-14 object-cover rounded-lg" />
+                  <img
+                    src={item.coverImage}
+                    alt={item.title}
+                    onError={handleProductImageError}
+                    className="w-14 h-14 object-cover rounded-lg"
+                  />
                   <div className="flex-1 min-w-0 text-xs">
                     <h4 className="font-bold text-white line-clamp-1">{item.title}</h4>
                     <p className="text-purple-300">{item.platform}</p>
