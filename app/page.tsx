@@ -7,13 +7,14 @@ import { isAdminUser } from '../lib/supabase/admin';
 import CommunitySection from './components/CommunitySection';
 import CommunityAdminPanel from './components/CommunityAdminPanel';
 import DailySalesPanel from './components/DailySalesPanel';
+import InteractivePriceHistory from './components/InteractivePriceHistory';
 import { SERVICE_FEE_USD } from '../lib/pricing/constants';
 import { 
   ShoppingCart, Search, Tag, Gamepad2, ShieldCheck, Flame, Wallet,
   Sparkles, Filter, X, Home, ShoppingBag, User, 
   CheckCircle2, Play, Cpu, Package, Lock, Key, Check, 
   Award, Settings, LogOut, TrendingDown, TrendingUp, 
-  BarChart3, DollarSign, Activity, AlertCircle, ArrowUpRight
+  BarChart3, DollarSign, Activity, AlertCircle, ArrowUpRight, MessageCircle
 } from 'lucide-react';
 
 // ============================================================================
@@ -27,6 +28,7 @@ const MOCK_GAMES = [
     title: "Steam Gift Card $5 USD",
     slug: "steam-gift-card-5-usd",
     category: "Gift Cards",
+    deliveryMode: "player-id",
     coverImage: "https://images.unsplash.com/photo-1612287230202-1ff1d85d1bdf?auto=format&fit=crop&q=80&w=600",
     description: "Recarga $5 en tu billetera de Steam para comprar juegos, contenidos y más.",
     variants: [
@@ -38,6 +40,7 @@ const MOCK_GAMES = [
     title: "Steam Gift Card $10 USD",
     slug: "steam-gift-card-10-usd",
     category: "Gift Cards",
+    deliveryMode: "player-id",
     coverImage: "https://images.unsplash.com/photo-1612287230202-1ff1d85d1bdf?auto=format&fit=crop&q=80&w=600",
     description: "Recarga $10 en tu billetera de Steam para comprar juegos, contenidos y más.",
     tag: "POPULAR",
@@ -50,6 +53,7 @@ const MOCK_GAMES = [
     title: "Steam Gift Card $20 USD",
     slug: "steam-gift-card-20-usd",
     category: "Gift Cards",
+    deliveryMode: "player-id",
     coverImage: "https://images.unsplash.com/photo-1612287230202-1ff1d85d1bdf?auto=format&fit=crop&q=80&w=600",
     bannerImage: "https://images.unsplash.com/photo-1612287230202-1ff1d85d1bdf?auto=format&fit=crop&q=80&w=1200",
     description: "Código digital de $20 USD para saldo directo en Steam.",
@@ -65,6 +69,7 @@ const MOCK_GAMES = [
     title: "Steam Gift Card $50 USD",
     slug: "steam-gift-card-50-usd",
     category: "Gift Cards",
+    deliveryMode: "player-id",
     coverImage: "https://images.unsplash.com/photo-1612287230202-1ff1d85d1bdf?auto=format&fit=crop&q=80&w=600",
     description: "Añade $50 USD inmediatamente a tu monedero oficial de Steam.",
     priceHistory30d: { lowest: 51.00, highest: 55.00, isLowest30d: true },
@@ -422,6 +427,7 @@ const MOCK_GAMES = [
     title: "Free Fire - 1,080 + 108 Diamantes",
     slug: "free-fire-1080-diamonds",
     category: "Monedas",
+    deliveryMode: "player-id",
     coverImage: "https://images.unsplash.com/photo-1542751371-adc38448a05e?auto=format&fit=crop&q=80&w=600",
     description: "Diamantes oficiales para Free Fire con recarga directa por ID.",
     tag: "NUEVO",
@@ -739,6 +745,25 @@ function handleProductImageError(event: React.SyntheticEvent<HTMLImageElement>) 
   const image = event.currentTarget;
   image.onerror = null;
   image.src = PRODUCT_IMAGE_FALLBACK;
+}
+
+function isGiftCardProduct(game: {
+  id: string;
+  title: string;
+  category: string;
+  description?: string;
+  deliveryMode?: string;
+}): boolean {
+  const productDetails = `${game.title} ${game.description || ''}`;
+  const isPlayerIdTopUp = game.deliveryMode === 'player-id'
+    || /(?:recarga directa por id|solo con tu id|por id de (?:jugador|cuenta))/i.test(productDetails);
+
+  if (isPlayerIdTopUp) {
+    return false;
+  }
+
+  return game.category.toLowerCase() === 'gift cards'
+    || /gift\s*cards?|tarjetas? de regalo|e-?shop|network card|prepaid card/i.test(productDetails);
 }
 
 function getProductCardDescription(game: StoreProduct, variant: StoreVariant): string {
@@ -3002,7 +3027,6 @@ export default function App() {
                 {filteredProducts.map((game) => {
                   const activeVariantId = selectedVariants[game.id] || game.variants[0].id;
                   const activeVariant = game.variants.find(v => v.id === activeVariantId) || game.variants[0];
-                  const hasPriceHistory = Boolean(game.priceHistory30d);
                   const currentPriceUsd = priceForVariant(activeVariant);
                   const history = game.priceHistory30d || { lowest: currentPriceUsd * 0.95, highest: currentPriceUsd * 1.15, isLowest30d: false };
 
@@ -3028,14 +3052,44 @@ export default function App() {
                             </span>
                           )}
 
-                          <div className="absolute bottom-2 left-3 flex gap-2">
-                            <span className="text-[10px] font-semibold text-cyan-300 bg-slate-950/80 px-2 py-0.5 rounded border border-cyan-500/20">
-                              {activeVariant.region}
-                            </span>
-                            <span className="text-[10px] font-semibold text-emerald-400 bg-slate-950/80 px-2 py-0.5 rounded border border-emerald-500/20">
-                              Stock: {activeVariant.stock}
-                            </span>
-                          </div>
+                          {isGiftCardProduct(game) ? (
+                            <div className="absolute bottom-2 left-2 right-2 flex items-center justify-between gap-1">
+                              <span className="inline-flex min-w-0 items-center gap-1 rounded-md border border-emerald-400/25 bg-slate-950/90 px-1.5 py-1 text-[9px] font-semibold leading-none text-emerald-100 shadow-sm backdrop-blur-sm">
+                                <MessageCircle aria-hidden="true" className="h-3 w-3 shrink-0 text-emerald-300" />
+                                <span className="truncate">Entrega inmediata por WhatsApp</span>
+                              </span>
+                              <span
+                                aria-label="Venezuela"
+                                role="img"
+                                title="Venezuela"
+                                className="shrink-0 rounded border border-white/30 bg-slate-950/90 p-0.5 shadow-sm"
+                              >
+                                <svg aria-hidden="true" className="h-3.5 w-5" viewBox="0 0 30 18">
+                                  <rect width="30" height="6" fill="#F4D21F" />
+                                  <rect y="6" width="30" height="6" fill="#17408B" />
+                                  <rect y="12" width="30" height="6" fill="#CF202F" />
+                                  <g fill="#fff">
+                                    <circle cx="8" cy="8.5" r=".7" />
+                                    <circle cx="10.3" cy="7.5" r=".7" />
+                                    <circle cx="12.7" cy="7" r=".7" />
+                                    <circle cx="15" cy="6.8" r=".7" />
+                                    <circle cx="17.3" cy="7" r=".7" />
+                                    <circle cx="19.7" cy="7.5" r=".7" />
+                                    <circle cx="22" cy="8.5" r=".7" />
+                                  </g>
+                                </svg>
+                              </span>
+                            </div>
+                          ) : (
+                            <div className="absolute bottom-2 left-3 flex gap-2">
+                              <span className="text-[10px] font-semibold text-cyan-300 bg-slate-950/80 px-2 py-0.5 rounded border border-cyan-500/20">
+                                {activeVariant.region}
+                              </span>
+                              <span className="text-[10px] font-semibold text-emerald-400 bg-slate-950/80 px-2 py-0.5 rounded border border-emerald-500/20">
+                                Stock: {activeVariant.stock}
+                              </span>
+                            </div>
+                          )}
                         </div>
 
                         <div className="p-3 space-y-2.5">
@@ -3044,28 +3098,20 @@ export default function App() {
                             {getProductCardDescription(game, activeVariant)}
                           </p>
 
-                          {/* SECCIÓN DE ANALÍTICAS INTERACTIVAS DEL PRECIO (MÍN / MÁX EN 30 DÍAS) */}
-                          <div className="bg-slate-950/80 p-2 rounded-xl border border-slate-800/80 space-y-1 text-xs">
-                            <div className="flex justify-between items-center text-[10px] text-slate-400">
-                              <span className="flex items-center gap-1"><BarChart3 className="w-3 h-3 text-purple-400" /> {hasPriceHistory ? 'Rango 30 días (API Sync):' : 'Rango estimado:'}</span>
-                              <span className="font-mono text-emerald-400 font-bold">${history.lowest.toFixed(2)} - ${history.highest.toFixed(2)}</span>
-                            </div>
-                            <div className="w-full bg-slate-900 h-1.5 rounded-full overflow-hidden flex">
-                              <div className="bg-gradient-to-r from-emerald-500 via-cyan-400 to-purple-500 h-full w-full" />
-                            </div>
-                          </div>
+                          <InteractivePriceHistory currentPriceUsd={currentPriceUsd} />
 
-                          <div className="space-y-1">
-                            <span className="text-[10px] uppercase font-bold text-slate-400">
-                              CATEGORÍA: {game.category}
+                          <div className="flex flex-wrap items-center gap-1.5">
+                            <span className="inline-flex items-center gap-1 rounded-md border border-slate-700 bg-slate-950 px-1.5 py-1 text-[9px] font-bold uppercase text-slate-400">
+                              <span className="text-slate-500">Categoría</span>
+                              <span className="text-slate-200">{game.category}</span>
                             </span>
-                            <span className="block text-[10px] uppercase font-bold text-slate-500">Plataforma:</span>
-                            <div className="flex flex-wrap gap-1.5">
+                            <span className="text-[9px] font-bold uppercase text-slate-500">Plataforma</span>
+                            <div className="flex flex-wrap gap-1">
                               {game.variants.map((v) => (
                                 <button
                                   key={v.id}
                                   onClick={() => handleVariantSelect(game.id, v.id)}
-                                  className={`text-[11px] font-bold px-2 py-0.5 rounded-lg border transition ${
+                                  className={`text-[10px] font-bold px-1.5 py-0.5 rounded-md border transition ${
                                     v.id === activeVariant.id
                                       ? 'bg-purple-600 border-purple-400 text-white'
                                       : 'bg-slate-950 border-slate-800 text-slate-400'
