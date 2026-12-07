@@ -97,28 +97,27 @@ function getSalesCheckoutDiagnostic(error: unknown) {
   };
 }
 
-function logSalesCheckoutError(error: unknown) {
+function logSalesCheckoutError(error: unknown, operation: string) {
   console.error('[api/sales] Error técnico al procesar el checkout.', {
+    operation,
     ...getSalesCheckoutDiagnostic(error),
   });
 }
 
-function getSalesCheckoutUserError(error: unknown) {
+function getSalesCheckoutUserError(error: unknown, operation: string) {
   const diagnostic = getSalesCheckoutDiagnostic(error);
   if (diagnostic.message.includes('SUPABASE_SERVICE_ROLE_KEY')) return diagnostic.message;
   if (diagnostic.code === '23502') {
-    const column = diagnostic.column ?? diagnostic.message.match(/column "([^"]+)"/i)?.[1] ?? 'desconocido';
-    return `La base de datos requiere el campo "${column}", que no llegó en el pedido. Revisa el esquema de public.sales.`;
+    return `Supabase rechazó el pedido (${diagnostic.code}): ${diagnostic.message}`;
   }
   if (diagnostic.code === '23514') {
-    const constraint = diagnostic.constraint ?? diagnostic.message.match(/constraint "([^"]+)"/i)?.[1] ?? 'de sales';
-    return `La base de datos rechazó un dato por la restricción "${constraint}". Revisa los datos de pago y del cliente.`;
+    return `Supabase rechazó un dato del pedido (${diagnostic.code}): ${diagnostic.message}`;
   }
   if (diagnostic.code === '42501') {
-    return 'Supabase rechazó el registro por permisos. Verifica que SUPABASE_SERVICE_ROLE_KEY esté configurada en el servidor.';
+    return `Supabase denegó la operación "${operation}" (${diagnostic.code}): ${diagnostic.message}. Verifica los permisos del objeto indicado y que SUPABASE_SERVICE_ROLE_KEY sea la clave service_role del mismo proyecto.`;
   }
   if (diagnostic.code === '42P01' || diagnostic.code === '42703' || diagnostic.code === 'PGRST204') {
-    return `El esquema de Supabase no coincide con la versión de la tienda (${diagnostic.code}). Revisa las migraciones pendientes.`;
+    return `El esquema de Supabase no coincide con la versión de la tienda (${diagnostic.code}): ${diagnostic.message}`;
   }
   const reason = diagnostic.message.slice(0, 240);
   return `Supabase no pudo registrar el pedido${diagnostic.code ? ` (${diagnostic.code})` : ''}: ${reason}`;
@@ -273,9 +272,11 @@ export async function POST(request: Request) {
 
   let uploadedProofPath: string | null = null;
   let supabaseClient: ReturnType<typeof getSupabaseServerClient> | null = null;
+  let operation = 'inicializar el cliente de Supabase';
   try {
     supabaseClient = getSupabaseServerClient();
     const supabase = supabaseClient;
+    operation = 'consultar si el pedido ya existe en public.sales';
     const { data: existing, error: existingError } = await supabase
       .from('sales')
       .select('*')
@@ -299,6 +300,7 @@ export async function POST(request: Request) {
     }
 
     const variantIds = Array.from(new Set(items.map((item) => item.variantId)));
+    operation = 'consultar los precios en public.product_pricing';
     const { data: priceRows, error: priceError } = await supabase
       .from('product_pricing')
       .select('variant_id, final_price_usd')
@@ -324,6 +326,7 @@ export async function POST(request: Request) {
       }
       const extension = proof.type === 'image/jpeg' ? 'jpg' : proof.type === 'image/png' ? 'png' : 'webp';
       uploadedProofPath = `${orderId}/${crypto.randomUUID()}.${extension}`;
+      operation = `subir el comprobante a storage.${PAYMENT_PROOFS_BUCKET}`;
       const { error: uploadError } = await supabase.storage
         .from(PAYMENT_PROOFS_BUCKET)
         .upload(uploadedProofPath, bytes, { contentType: proof.type, cacheControl: '0', upsert: false });
@@ -364,6 +367,7 @@ export async function POST(request: Request) {
       status: 'pendiente',
     }));
 
+    operation = 'insertar el pedido en public.sales';
     const { error: insertError } = await supabase.from('sales').insert(salesRows);
     if (insertError) {
       if (uploadedProofPath) {
@@ -378,6 +382,7 @@ export async function POST(request: Request) {
         uploadedProofPath = null;
       }
       if (insertError.code === '23505') {
+        operation = 'consultar el pedido concurrente en public.sales';
         const { data: concurrent, error: concurrentError } = await supabase
           .from('sales')
           .select('*')
@@ -412,10 +417,10 @@ export async function POST(request: Request) {
         console.error('[api/sales] Falló la limpieza de comprobante sin venta asociada.', cleanupError);
       }
     }
-    logSalesCheckoutError(error);
+    logSalesCheckoutError(error, operation);
     return NextResponse.json(
       {
-        error: getSalesCheckoutUserError(error),
+        error: getSalesCheckoutUserError(error, operation),
       },
       { status: 500, headers: noStoreHeaders }
     );

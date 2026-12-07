@@ -1,3 +1,4 @@
+import 'server-only';
 import { createClient } from '@supabase/supabase-js';
 import { isAdminUser } from './admin';
 
@@ -5,8 +6,11 @@ export function getSupabaseServerClient() {
   const rawUrl = process.env.NEXT_PUBLIC_SUPABASE_URL || '';
   const serviceRoleKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
 
-  if (!rawUrl || !serviceRoleKey) {
-    throw new Error('Configura NEXT_PUBLIC_SUPABASE_URL y SUPABASE_SERVICE_ROLE_KEY en el servidor.');
+  if (!rawUrl) {
+    throw new Error('Falta NEXT_PUBLIC_SUPABASE_URL en el entorno del servidor.');
+  }
+  if (!serviceRoleKey) {
+    throw new Error('Falta SUPABASE_SERVICE_ROLE_KEY en el entorno del servidor.');
   }
 
   let supabaseUrl: string;
