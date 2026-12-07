@@ -104,6 +104,48 @@ function logSalesCheckoutError(error: unknown, operation: string) {
   });
 }
 
+async function sendCustomerAccessEmail(
+  supabase: ReturnType<typeof getSupabaseServerClient>,
+  email: string,
+  name: string,
+  request: Request,
+) {
+  try {
+    const configuredSiteUrl = process.env.NEXT_PUBLIC_SITE_URL;
+    const redirectOrigin = configuredSiteUrl
+      ? new URL(configuredSiteUrl).origin
+      : new URL(request.url).origin;
+    const { error } = await supabase.auth.signInWithOtp({
+      email,
+      options: {
+        shouldCreateUser: true,
+        emailRedirectTo: `${redirectOrigin}/perfil`,
+        data: { full_name: name },
+      },
+    });
+    if (error) throw error;
+    return { sent: true as const };
+  } catch (error) {
+    console.error('[api/sales] El pedido se registró, pero no se pudo enviar el acceso al cliente.', error);
+    return {
+      sent: false as const,
+      warning: 'El pedido quedó registrado, pero no se pudo enviar el enlace de acceso. Puedes solicitarlo desde /perfil.',
+    };
+  }
+}
+
+async function respondWithCustomerAccess(
+  orderId: string,
+  status: number,
+  supabase: ReturnType<typeof getSupabaseServerClient>,
+  email: string,
+  name: string,
+  request: Request,
+) {
+  const accessEmail = await sendCustomerAccessEmail(supabase, email, name, request);
+  return NextResponse.json({ orderId, accessEmail }, { status, headers: noStoreHeaders });
+}
+
 function getSalesCheckoutUserError(error: unknown, operation: string) {
   const diagnostic = getSalesCheckoutDiagnostic(error);
   if (diagnostic.message.includes('SUPABASE_SERVICE_ROLE_KEY')) return diagnostic.message;
@@ -296,7 +338,7 @@ export async function POST(request: Request) {
       })) {
         return NextResponse.json({ error: 'El identificador del pedido ya fue utilizado para otra solicitud.' }, { status: 409, headers: noStoreHeaders });
       }
-      return NextResponse.json({ orderId }, { headers: noStoreHeaders });
+      return respondWithCustomerAccess(orderId, 200, supabase, normalizedEmail, normalizedName, request);
     }
 
     const variantIds = Array.from(new Set(items.map((item) => item.variantId)));
@@ -399,13 +441,13 @@ export async function POST(request: Request) {
           items,
           total,
         })) {
-          return NextResponse.json({ orderId }, { headers: noStoreHeaders });
+          return respondWithCustomerAccess(orderId, 200, supabase, normalizedEmail, normalizedName, request);
         }
       }
       throw insertError;
     }
 
-    return NextResponse.json({ orderId }, { status: 201, headers: noStoreHeaders });
+    return respondWithCustomerAccess(orderId, 201, supabase, normalizedEmail, normalizedName, request);
   } catch (error) {
     if (uploadedProofPath && supabaseClient) {
       try {

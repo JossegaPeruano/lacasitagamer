@@ -16,6 +16,10 @@ type ConfirmationDetails = {
   name?: string;
   email: string;
   submittedAt: number;
+  accessEmail?: {
+    sent: boolean;
+    warning?: string;
+  };
 };
 
 type DeliveredItem = {
@@ -208,6 +212,16 @@ function SuccessContent() {
             <p className="mt-2 text-xs text-slate-400">
               {details.name ? `${details.name} · ` : ''}Confirmación enviada para: {details.email}
             </p>
+            {details.accessEmail?.sent && (
+              <p role="status" className="mt-3 rounded-xl border border-emerald-500/30 bg-emerald-950/20 px-3 py-2 text-xs text-emerald-200">
+                Enviamos un enlace seguro para acceder a tu perfil. Revisa tu correo y la carpeta de spam.
+              </p>
+            )}
+            {details.accessEmail && !details.accessEmail.sent && (
+              <p role="status" className="mt-3 rounded-xl border border-amber-500/30 bg-amber-950/20 px-3 py-2 text-xs text-amber-200">
+                {details.accessEmail.warning ?? 'El pedido quedó registrado, pero no se pudo enviar el enlace de acceso. Puedes solicitarlo desde /perfil.'}
+              </p>
+            )}
           </div>
         )}
 

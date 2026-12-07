@@ -2001,6 +2001,18 @@ export default function App() {
       ) {
         throw new Error('El servidor no confirmó el registro del pedido.');
       }
+      const accessEmail = 'accessEmail' in result
+        && typeof result.accessEmail === 'object'
+        && result.accessEmail !== null
+        && 'sent' in result.accessEmail
+        && typeof result.accessEmail.sent === 'boolean'
+        ? {
+          sent: result.accessEmail.sent,
+          warning: 'warning' in result.accessEmail && typeof result.accessEmail.warning === 'string'
+            ? result.accessEmail.warning
+            : undefined,
+        }
+        : undefined;
 
       const confirmation = {
         items: items.map((item) => ({
@@ -2012,6 +2024,7 @@ export default function App() {
         name: customerName,
         email: customerEmail,
         submittedAt: Date.now(),
+        accessEmail,
       };
       try {
         sessionStorage.setItem(`checkout-success-${orderId}`, JSON.stringify(confirmation));

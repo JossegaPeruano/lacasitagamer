@@ -3,8 +3,9 @@
 import { FormEvent, useCallback, useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import type { User } from '@supabase/supabase-js';
-import { ArrowLeft, CheckCircle2, KeyRound, LogOut, Mail, Package, Ticket, UserRound } from 'lucide-react';
+import { ArrowLeft, BriefcaseBusiness, CheckCircle2, KeyRound, LogOut, Mail, Package, Ticket, UserRound } from 'lucide-react';
 import { getSupabaseBrowserClient } from '../../lib/supabase/browser';
+import { isAdminUser } from '../../lib/supabase/admin';
 
 type SaleRow = {
   order_id: string;
@@ -319,7 +320,14 @@ export default function ProfilePage() {
                 <button type="button" role="tab" aria-selected={tab === 'transactions'} onClick={() => setTab('transactions')} className={`rounded-lg px-3 py-2 text-xs font-bold ${tab === 'transactions' ? 'bg-purple-600 text-white' : 'text-slate-400 hover:bg-slate-800'}`}>Transacciones</button>
                 <button type="button" role="tab" aria-selected={tab === 'settings'} onClick={() => setTab('settings')} className={`rounded-lg px-3 py-2 text-xs font-bold ${tab === 'settings' ? 'bg-purple-600 text-white' : 'text-slate-400 hover:bg-slate-800'}`}>Configuración</button>
               </div>
-              <button type="button" onClick={() => void signOut()} disabled={busyAction !== null} className="inline-flex items-center gap-2 rounded-lg px-3 py-2 text-xs font-bold text-slate-400 hover:bg-slate-800 hover:text-white disabled:opacity-50"><LogOut className="h-3.5 w-3.5" /> Cerrar sesión</button>
+              <div className="flex flex-wrap items-center gap-2">
+                {isAdminUser(user) && (
+                  <Link href="/?tab=admin" className="inline-flex items-center gap-2 rounded-lg border border-purple-500/30 bg-purple-500/10 px-3 py-2 text-xs font-bold text-purple-200 transition hover:bg-purple-500/20">
+                    <BriefcaseBusiness className="h-3.5 w-3.5" /> Zona de trabajo
+                  </Link>
+                )}
+                <button type="button" onClick={() => void signOut()} disabled={busyAction !== null} className="inline-flex items-center gap-2 rounded-lg px-3 py-2 text-xs font-bold text-slate-400 hover:bg-slate-800 hover:text-white disabled:opacity-50"><LogOut className="h-3.5 w-3.5" /> Cerrar sesión</button>
+              </div>
             </div>
 
             <div className="px-5 py-6 sm:px-8">
