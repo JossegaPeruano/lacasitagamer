@@ -121,28 +121,31 @@ async function sendCustomerAccessEmail(
   name: string,
   request: Request,
 ) {
-  let operation = 'crear usuario y enviar invitación mediante Supabase Auth Admin';
+  let operation = 'crear usuario mediante Supabase Auth Admin';
 
   try {
+    console.info('[api/sales] Solicitando creación de usuario Auth para el pedido.', { orderId });
+    const { data: createdUser, error: createError } = await supabase.auth.admin.createUser({
+      email,
+      email_confirm: false,
+      user_metadata: { full_name: name },
+    });
+    if (createError && !isExistingAuthUserError(createError)) throw createError;
+
+    console.info('[api/sales] Usuario Auth creado o ya existente.', {
+      orderId,
+      userId: createdUser?.user?.id ?? null,
+      alreadyExists: Boolean(createError),
+    });
+
+    operation = 'construir URL de redirección de Auth';
     const configuredSiteUrl = process.env.NEXT_PUBLIC_SITE_URL;
     const redirectOrigin = configuredSiteUrl
       ? new URL(configuredSiteUrl).origin
       : new URL(request.url).origin;
     const redirectTo = new URL('/perfil', redirectOrigin).toString();
 
-    console.info('[api/sales] Solicitando alta e invitación de Auth para el pedido.', { orderId });
-    const { error: inviteError } = await supabase.auth.admin.inviteUserByEmail(email, {
-      redirectTo,
-      data: { full_name: name },
-    });
-    if (!inviteError) {
-      console.info('[api/sales] Auth aceptó la invitación del pedido.', { orderId });
-      return { sent: true as const };
-    }
-    if (!isExistingAuthUserError(inviteError)) throw inviteError;
-
-    console.info('[api/sales] La cuenta Auth ya existe; se solicitará un Magic Link.', { orderId });
-    operation = 'enviar Magic Link para usuario Auth existente mediante Supabase Auth SMTP';
+    operation = 'enviar Magic Link mediante Supabase Auth SMTP';
     const { error: emailError } = await getSupabaseAuthClient().auth.signInWithOtp({
       email,
       options: {
@@ -152,16 +155,20 @@ async function sendCustomerAccessEmail(
     });
     if (emailError) throw emailError;
     console.info('[api/sales] Supabase Auth aceptó el envío del Magic Link.', { orderId });
-    return { sent: true as const };
+    return { sent: true as const, authError: null };
   } catch (error) {
+    const authError = {
+      operation,
+      ...getSalesCheckoutDiagnostic(error),
+    };
     console.error('[api/sales] El pedido se registró, pero no se pudo enviar el acceso al cliente.', {
       orderId,
-      ...getSalesCheckoutDiagnostic(error),
-      operation,
+      ...authError,
     });
     return {
       sent: false as const,
       warning: 'El pedido quedó registrado, pero no se pudo enviar el enlace de acceso. Puedes solicitarlo desde /perfil.',
+      authError,
     };
   }
 }
@@ -175,7 +182,11 @@ async function respondWithCustomerAccess(
   request: Request,
 ) {
   const accessEmail = await sendCustomerAccessEmail(supabase, orderId, email, name, request);
-  return NextResponse.json({ orderId, accessEmail }, { status, headers: noStoreHeaders });
+  return NextResponse.json({
+    orderId,
+    accessEmail,
+    authError: accessEmail.authError,
+  }, { status, headers: noStoreHeaders });
 }
 
 function getSalesCheckoutUserError(error: unknown, operation: string) {

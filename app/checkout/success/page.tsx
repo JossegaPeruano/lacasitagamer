@@ -19,6 +19,13 @@ type ConfirmationDetails = {
   accessEmail?: {
     sent: boolean;
     warning?: string;
+    authError?: {
+      operation?: string;
+      message: string;
+      code: string | null;
+      status: number | null;
+      details: string | null;
+    } | null;
   };
 };
 
@@ -220,6 +227,14 @@ function SuccessContent() {
             {details.accessEmail && !details.accessEmail.sent && (
               <p role="status" className="mt-3 rounded-xl border border-amber-500/30 bg-amber-950/20 px-3 py-2 text-xs text-amber-200">
                 {details.accessEmail.warning ?? 'El pedido quedó registrado, pero no se pudo enviar el enlace de acceso. Puedes solicitarlo desde /perfil.'}
+                {details.accessEmail.authError && (
+                  <span className="mt-1 block break-words text-amber-100/80">
+                    Diagnóstico{details.accessEmail.authError.operation ? ` (${details.accessEmail.authError.operation})` : ''}: {details.accessEmail.authError.message}
+                    {details.accessEmail.authError.code ? ` · código ${details.accessEmail.authError.code}` : ''}
+                    {details.accessEmail.authError.status !== null ? ` · estado ${details.accessEmail.authError.status}` : ''}
+                    {details.accessEmail.authError.details ? ` · detalles: ${details.accessEmail.authError.details}` : ''}
+                  </span>
+                )}
               </p>
             )}
           </div>

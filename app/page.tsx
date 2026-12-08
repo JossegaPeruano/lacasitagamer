@@ -2001,16 +2001,42 @@ export default function App() {
       ) {
         throw new Error('El servidor no confirmó el registro del pedido.');
       }
-      const accessEmail = 'accessEmail' in result
+      const accessEmailResult = 'accessEmail' in result
         && typeof result.accessEmail === 'object'
         && result.accessEmail !== null
-        && 'sent' in result.accessEmail
-        && typeof result.accessEmail.sent === 'boolean'
+        ? result.accessEmail
+        : null;
+      const rawAuthError = accessEmailResult && 'authError' in accessEmailResult
+        ? accessEmailResult.authError
+        : null;
+      const authError = typeof rawAuthError === 'object' && rawAuthError !== null
         ? {
-          sent: result.accessEmail.sent,
-          warning: 'warning' in result.accessEmail && typeof result.accessEmail.warning === 'string'
-            ? result.accessEmail.warning
+          operation: 'operation' in rawAuthError && typeof rawAuthError.operation === 'string'
+            ? rawAuthError.operation
             : undefined,
+          message: 'message' in rawAuthError && typeof rawAuthError.message === 'string'
+            ? rawAuthError.message
+            : 'No se pudo completar el envío del enlace.',
+          code: 'code' in rawAuthError && typeof rawAuthError.code === 'string'
+            ? rawAuthError.code
+            : null,
+          status: 'status' in rawAuthError && typeof rawAuthError.status === 'number'
+            ? rawAuthError.status
+            : null,
+          details: 'details' in rawAuthError && typeof rawAuthError.details === 'string'
+            ? rawAuthError.details
+            : null,
+        }
+        : undefined;
+      const accessEmail = accessEmailResult
+        && 'sent' in accessEmailResult
+        && typeof accessEmailResult.sent === 'boolean'
+        ? {
+          sent: accessEmailResult.sent,
+          warning: 'warning' in accessEmailResult && typeof accessEmailResult.warning === 'string'
+            ? accessEmailResult.warning
+            : undefined,
+          authError,
         }
         : undefined;
 
