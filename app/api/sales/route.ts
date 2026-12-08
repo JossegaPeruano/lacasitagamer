@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import { SERVICE_FEE_USD } from '../../../lib/pricing/constants';
 import { getSupabaseServerClient } from '../../../lib/supabase/server';
+import { notifyNewSaleToTelegram } from '../../../lib/telegram';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -446,6 +447,20 @@ export async function POST(request: Request) {
       }
       throw insertError;
     }
+
+    void notifyNewSaleToTelegram({
+      orderId,
+      customer: {
+        name: normalizedName,
+        email: normalizedEmail,
+        phone: normalizedPhone,
+      },
+      items: items.map(({ name, quantity }) => ({ name, quantity })),
+      totalUsd: total,
+      totalBs: Number((total * bcvRate).toFixed(2)),
+      paymentMethod: String(method),
+      bankName: normalizedBankName,
+    });
 
     return respondWithCustomerAccess(orderId, 201, supabase, normalizedEmail, normalizedName, request);
   } catch (error) {
