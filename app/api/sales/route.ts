@@ -2,6 +2,12 @@ import { NextResponse } from 'next/server';
 import { SERVICE_FEE_USD } from '../../../lib/pricing/constants';
 import { getSupabaseAuthClient, getSupabaseServerClient } from '../../../lib/supabase/server';
 import { notifyNewSaleToTelegram } from '../../../lib/telegram';
+import {
+  ensureAuthUser,
+  generateCustomerMagicLink,
+  getAuthEmailDiagnostic,
+  sendCustomerMagicLinkEmail,
+} from '../../../lib/auth-email';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -106,60 +112,38 @@ function logSalesCheckoutError(error: unknown, operation: string) {
   });
 }
 
-function isExistingAuthUserError(error: unknown) {
-  const diagnostic = getSalesCheckoutDiagnostic(error);
-  return diagnostic.code === 'email_exists'
-    || diagnostic.code === 'user_already_exists'
-    || diagnostic.status === 422
-      && /already (been )?registered|already exists/i.test(diagnostic.message);
-}
-
 async function sendCustomerAccessEmail(
-  supabase: ReturnType<typeof getSupabaseServerClient>,
+  supabaseAdmin: ReturnType<typeof getSupabaseServerClient>,
   orderId: string,
   email: string,
   name: string,
-  request: Request,
 ) {
-  let operation = 'crear usuario mediante Supabase Auth Admin';
+  let operation = 'crear o buscar usuario mediante Supabase Auth Admin';
 
   try {
     console.info('[api/sales] Solicitando creación de usuario Auth para el pedido.', { orderId });
-    const { data: createdUser, error: createError } = await supabase.auth.admin.createUser({
-      email,
-      email_confirm: false,
-      user_metadata: { full_name: name },
-    });
-    if (createError && !isExistingAuthUserError(createError)) throw createError;
+    const user = await ensureAuthUser(supabaseAdmin, email, name);
 
     console.info('[api/sales] Usuario Auth creado o ya existente.', {
       orderId,
-      userId: createdUser?.user?.id ?? null,
-      alreadyExists: Boolean(createError),
+      userId: user.userId,
+      alreadyExists: user.alreadyExists,
     });
 
-    operation = 'construir URL de redirección de Auth';
-    const configuredSiteUrl = process.env.NEXT_PUBLIC_SITE_URL;
-    const redirectOrigin = configuredSiteUrl
-      ? new URL(configuredSiteUrl).origin
-      : new URL(request.url).origin;
-    const redirectTo = new URL('/perfil', redirectOrigin).toString();
+    operation = 'generar Magic Link con Supabase Auth Admin';
+    const siteUrl = process.env.NEXT_PUBLIC_SITE_URL?.trim().replace(/\/+$/, '');
+    if (!siteUrl) throw new Error('Falta NEXT_PUBLIC_SITE_URL en el entorno del servidor.');
+    const actionLink = await generateCustomerMagicLink(supabaseAdmin, email, `${siteUrl}/perfil`);
 
-    operation = 'enviar Magic Link mediante Supabase Auth SMTP';
-    const { error: emailError } = await getSupabaseAuthClient().auth.signInWithOtp({
-      email,
-      options: {
-        shouldCreateUser: false,
-        emailRedirectTo: redirectTo,
-      },
-    });
-    if (emailError) throw emailError;
-    console.info('[api/sales] Supabase Auth aceptó el envío del Magic Link.', { orderId });
+    operation = 'enviar Magic Link mediante Gmail SMTP';
+    await sendCustomerMagicLinkEmail(email, actionLink);
+    console.info('[api/sales] Gmail SMTP aceptó el envío del Magic Link.', { orderId });
     return { sent: true as const, authError: null };
   } catch (error) {
     const authError = {
       operation,
       ...getSalesCheckoutDiagnostic(error),
+      ...getAuthEmailDiagnostic(error),
     };
     console.error('[api/sales] El pedido se registró, pero no se pudo enviar el acceso al cliente.', {
       orderId,
@@ -179,9 +163,8 @@ async function respondWithCustomerAccess(
   supabase: ReturnType<typeof getSupabaseServerClient>,
   email: string,
   name: string,
-  request: Request,
 ) {
-  const accessEmail = await sendCustomerAccessEmail(supabase, orderId, email, name, request);
+  const accessEmail = await sendCustomerAccessEmail(supabase, orderId, email, name);
   return NextResponse.json({
     orderId,
     accessEmail,
@@ -381,7 +364,7 @@ export async function POST(request: Request) {
       })) {
         return NextResponse.json({ error: 'El identificador del pedido ya fue utilizado para otra solicitud.' }, { status: 409, headers: noStoreHeaders });
       }
-      return respondWithCustomerAccess(orderId, 200, supabase, normalizedEmail, normalizedName, request);
+      return respondWithCustomerAccess(orderId, 200, supabase, normalizedEmail, normalizedName);
     }
 
     const variantIds = Array.from(new Set(items.map((item) => item.variantId)));
@@ -484,7 +467,7 @@ export async function POST(request: Request) {
           items,
           total,
         })) {
-          return respondWithCustomerAccess(orderId, 200, supabase, normalizedEmail, normalizedName, request);
+          return respondWithCustomerAccess(orderId, 200, supabase, normalizedEmail, normalizedName);
         }
       }
       throw insertError;
@@ -504,7 +487,7 @@ export async function POST(request: Request) {
       bankName: normalizedBankName,
     });
 
-    return respondWithCustomerAccess(orderId, 201, supabase, normalizedEmail, normalizedName, request);
+    return respondWithCustomerAccess(orderId, 201, supabase, normalizedEmail, normalizedName);
   } catch (error) {
     if (uploadedProofPath && supabaseClient) {
       try {

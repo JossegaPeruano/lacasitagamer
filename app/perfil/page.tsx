@@ -154,12 +154,13 @@ export default function ProfilePage() {
     event.preventDefault();
     setBusyAction('magic-link'); setError(null); setNotice(null);
     try {
-      const supabase = getSupabaseBrowserClient();
-      const { error: otpError } = await supabase.auth.signInWithOtp({
-        email: email.trim(),
-        options: { emailRedirectTo: `${window.location.origin}/perfil` },
+      const response = await fetch('/api/auth/magic-link', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email: email.trim() }),
       });
-      if (otpError) throw otpError;
+      const result = await response.json() as { error?: string };
+      if (!response.ok) throw new Error(result.error ?? 'No se pudo enviar el enlace mágico.');
       setNotice('Te enviamos un enlace seguro. Revisa tu correo para entrar a tu perfil.');
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : 'No se pudo enviar el enlace mágico.');
