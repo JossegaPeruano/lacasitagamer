@@ -50,6 +50,11 @@ function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null && !Array.isArray(value);
 }
 
+function getErrorMessage(error: unknown, fallback: string) {
+  if (isRecord(error) && typeof error.message === 'string') return error.message;
+  return error instanceof Error ? error.message : fallback;
+}
+
 function getOrderStatus(statuses: string[]) {
   if (statuses.length > 0 && statuses.every((status) => status === 'completado' || status === 'entregado')) {
     return 'entregado';
@@ -99,6 +104,8 @@ export default function ProfilePage() {
   const [transactions, setTransactions] = useState<Transaction[]>([]);
   const [ticketsTotal, setTicketsTotal] = useState(0);
   const [clockNow, setClockNow] = useState(() => Date.now());
+  const [transactionsError, setTransactionsError] = useState<string | null>(null);
+  const [profileDataWarning, setProfileDataWarning] = useState<string | null>(null);
   const [loadingData, setLoadingData] = useState(false);
   const [busyAction, setBusyAction] = useState<string | null>(null);
   const [tab, setTab] = useState<ProfileTab>('transactions');
@@ -130,25 +137,52 @@ export default function ProfilePage() {
 
   const loadTransactions = useCallback(async (currentUser: User, showLoading = false, linkEmail = false) => {
     if (showLoading) setLoadingData(true);
-    setError(null);
+    setTransactionsError(null);
+    setProfileDataWarning(null);
     try {
       const supabase = getSupabaseBrowserClient();
+      const warnings: string[] = [];
       if (linkEmail) {
-        const { error: linkError } = await supabase.rpc('link_my_sales_email');
-        if (linkError) throw linkError;
+        try {
+          const { error: linkError } = await supabase.rpc('link_my_sales_email');
+          if (linkError) throw linkError;
+        } catch (linkError) {
+          console.error('[perfil] No se pudo vincular el correo verificado a la cuenta Auth.', {
+            userId: currentUser.id,
+            email: currentUser.email?.trim().toLowerCase() ?? null,
+            error: linkError,
+          });
+          warnings.push('No se pudo sincronizar el vínculo de correo de la cuenta. Las compras del correo actual se consultarán igualmente.');
+        }
       }
 
-      const [{ data: sales, error: salesError }, { data: entries, error: entriesError }] = await Promise.all([
+      const [salesResult, entriesResult] = await Promise.allSettled([
         supabase.from('sales')
           .select('order_id,total,status,created_at,variant_id,delivered_key,customer_info')
           .order('created_at', { ascending: false }),
         supabase.rpc('get_my_community_raffle_entries'),
       ]);
-      if (salesError) throw salesError;
-      if (entriesError) throw entriesError;
+      if (salesResult.status === 'rejected') throw salesResult.reason;
+      if (salesResult.value.error) throw salesResult.value.error;
+      const sales = salesResult.value.data;
+
+      let entries: TicketEntry[] = [];
+      if (entriesResult.status === 'rejected' || entriesResult.value.error) {
+        const entriesError = entriesResult.status === 'rejected'
+          ? entriesResult.reason
+          : entriesResult.value.error;
+        console.error('[perfil] No se pudieron cargar los tickets del usuario.', {
+          userId: currentUser.id,
+          email: currentUser.email?.trim().toLowerCase() ?? null,
+          error: entriesError,
+        });
+        warnings.push('No se pudieron cargar los tickets; el historial y las compras aprobadas siguen disponibles.');
+      } else {
+        entries = (entriesResult.value.data ?? []) as TicketEntry[];
+      }
 
       const ticketsByOrder = new Map<string, number>();
-      for (const entry of (entries ?? []) as TicketEntry[]) {
+      for (const entry of entries) {
         ticketsByOrder.set(entry.order_id, Number(entry.ticket_count) || 0);
       }
 
@@ -205,8 +239,15 @@ export default function ProfilePage() {
       setTicketsTotal(Array.from(ticketsByOrder.values()).reduce((sum, count) => sum + count, 0));
       setProfileName(String(currentUser.user_metadata?.full_name ?? currentUser.user_metadata?.name ?? ''));
       setNewEmail(currentUser.email ?? '');
+      setProfileDataWarning(warnings.length > 0 ? warnings.join(' ') : null);
     } catch (cause) {
-      setError(cause instanceof Error ? cause.message : 'No se pudieron cargar tus compras y tickets.');
+      const message = getErrorMessage(cause, 'No se pudieron cargar las compras del usuario.');
+      console.error('[perfil] No se pudieron cargar las compras del usuario.', {
+        userId: currentUser.id,
+        email: currentUser.email?.trim().toLowerCase() ?? null,
+        error: cause,
+      });
+      setTransactionsError(message);
     } finally {
       if (showLoading) setLoadingData(false);
     }
@@ -216,6 +257,8 @@ export default function ProfilePage() {
     if (!user) {
       setTransactions([]);
       setTicketsTotal(0);
+      setTransactionsError(null);
+      setProfileDataWarning(null);
       return;
     }
 
@@ -229,7 +272,9 @@ export default function ProfilePage() {
     try {
       supabase = getSupabaseBrowserClient();
     } catch (cause) {
-      setError(cause instanceof Error ? cause.message : 'No se pudo conectar con Supabase.');
+      const message = getErrorMessage(cause, 'No se pudo conectar con Supabase.');
+      console.error('[perfil] No se pudo iniciar la carga de transacciones.', cause);
+      setTransactionsError(message);
       void loadTransactions(user, true, true);
       return () => { active = false; };
     }
@@ -490,8 +535,22 @@ export default function ProfilePage() {
               {tab === 'transactions' ? (
                 <section aria-labelledby="transactions-title">
                   <h2 id="transactions-title" className="flex items-center gap-2 text-base font-bold text-white"><Package className="h-4 w-4 text-purple-300" /> Historial de compras</h2>
+                  {profileDataWarning && (
+                    <p role="status" className="mt-3 rounded-xl border border-amber-500/20 bg-amber-500/5 px-3 py-2 text-xs text-amber-200">
+                      {profileDataWarning}
+                    </p>
+                  )}
+                  {transactionsError && transactions.length > 0 && (
+                    <p role="alert" className="mt-3 rounded-xl border border-amber-500/20 bg-amber-500/5 px-3 py-2 text-xs text-amber-200">
+                      No se pudo actualizar el historial: {transactionsError}
+                    </p>
+                  )}
                   {loadingData ? (
                     <p role="status" className="py-8 text-center text-sm text-slate-400">Cargando tus transacciones…</p>
+                  ) : transactionsError && transactions.length === 0 ? (
+                    <p role="alert" className="mt-4 rounded-xl border border-red-500/20 bg-red-500/5 px-4 py-3 text-sm text-red-200">
+                      No se pudieron cargar tus compras: {transactionsError}
+                    </p>
                   ) : transactions.length === 0 ? (
                     <p className="py-10 text-center text-sm text-slate-400">No encontramos compras asociadas a este correo.</p>
                   ) : (
