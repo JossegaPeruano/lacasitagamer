@@ -3,7 +3,7 @@
 import { FormEvent, useCallback, useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import type { User } from '@supabase/supabase-js';
-import { ArrowLeft, BriefcaseBusiness, CheckCircle2, KeyRound, LogOut, Mail, Package, Ticket, UserRound } from 'lucide-react';
+import { ArrowLeft, BriefcaseBusiness, CheckCircle2, Clock3, KeyRound, LogOut, Mail, Package, Ticket, UserRound } from 'lucide-react';
 import { getSupabaseBrowserClient } from '../../lib/supabase/browser';
 import { isAdminUser } from '../../lib/supabase/admin';
 
@@ -12,6 +12,17 @@ type SaleRow = {
   total: number;
   status: string;
   created_at: string;
+  variant_id: string;
+  delivered_key: string | null;
+  customer_info: unknown;
+};
+type TransactionItem = {
+  variantId: string;
+  name: string;
+  quantity: number;
+  amount: number;
+  status: string;
+  deliveredKey: string | null;
 };
 type TicketEntry = {
   order_id: string;
@@ -25,20 +36,54 @@ type Transaction = {
   status: string;
   createdAt: string;
   tickets: number;
+  items: TransactionItem[];
+  isApproved: boolean;
+  isDelivered: boolean;
 };
 type ProfileTab = 'transactions' | 'settings';
 
 const approvedStatuses = new Set(['aprobado', 'completado', 'entregado']);
+const validationEstimateSeconds = 8 * 60;
 const inputClass = 'w-full rounded-xl border border-slate-700 bg-slate-950 px-4 py-3 text-sm text-white outline-none transition placeholder:text-slate-500 focus:border-purple-500';
 
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === 'object' && value !== null && !Array.isArray(value);
+}
+
+function getOrderStatus(statuses: string[]) {
+  if (statuses.length > 0 && statuses.every((status) => status === 'completado' || status === 'entregado')) {
+    return 'entregado';
+  }
+  if (statuses.includes('pendiente')) return 'pendiente';
+  if (statuses.some((status) => status === 'completado' || status === 'entregado')) return 'despacho parcial';
+  if (statuses.length > 0 && statuses.every((status) => status === 'aprobado')) return 'aprobado';
+  return statuses[0] ?? 'pendiente';
+}
+
+function getRemainingValidationSeconds(createdAt: string, now: number) {
+  const createdAtMs = Date.parse(createdAt);
+  if (!Number.isFinite(createdAtMs)) return null;
+  const elapsed = Math.floor(Math.max(0, now - createdAtMs) / 1000);
+  return Math.max(0, validationEstimateSeconds - elapsed);
+}
+
+function formatCountdown(seconds: number | null) {
+  if (seconds === null) return '--:--';
+  const minutes = Math.floor(seconds / 60).toString().padStart(2, '0');
+  const remainder = (seconds % 60).toString().padStart(2, '0');
+  return `${minutes}:${remainder}`;
+}
+
 function getStatusLabel(status: string) {
-  if (status === 'aprobado' || status === 'completado' || status === 'entregado') return 'Aprobada';
+  if (status === 'aprobado') return 'Aprobado';
+  if (status === 'completado' || status === 'entregado') return 'Entregado';
+  if (status === 'despacho parcial') return 'Despacho parcial';
   if (status === 'pendiente') return 'Pendiente';
   return status.charAt(0).toUpperCase() + status.slice(1);
 }
 
 function getStatusClass(status: string) {
-  return approvedStatuses.has(status)
+  return approvedStatuses.has(status) || status === 'despacho parcial'
     ? 'border-emerald-500/30 bg-emerald-500/10 text-emerald-300'
     : 'border-amber-500/30 bg-amber-500/10 text-amber-200';
 }
@@ -53,6 +98,7 @@ export default function ProfilePage() {
   const [newPassword, setNewPassword] = useState('');
   const [transactions, setTransactions] = useState<Transaction[]>([]);
   const [ticketsTotal, setTicketsTotal] = useState(0);
+  const [clockNow, setClockNow] = useState(() => Date.now());
   const [loadingData, setLoadingData] = useState(false);
   const [busyAction, setBusyAction] = useState<string | null>(null);
   const [tab, setTab] = useState<ProfileTab>('transactions');
@@ -82,16 +128,20 @@ export default function ProfilePage() {
     }
   }, []);
 
-  const loadTransactions = useCallback(async (currentUser: User) => {
-    setLoadingData(true);
+  const loadTransactions = useCallback(async (currentUser: User, showLoading = false, linkEmail = false) => {
+    if (showLoading) setLoadingData(true);
     setError(null);
     try {
       const supabase = getSupabaseBrowserClient();
-      const { error: linkError } = await supabase.rpc('link_my_sales_email');
-      if (linkError) throw linkError;
+      if (linkEmail) {
+        const { error: linkError } = await supabase.rpc('link_my_sales_email');
+        if (linkError) throw linkError;
+      }
 
       const [{ data: sales, error: salesError }, { data: entries, error: entriesError }] = await Promise.all([
-        supabase.from('sales').select('order_id,total,status,created_at').order('created_at', { ascending: false }),
+        supabase.from('sales')
+          .select('order_id,total,status,created_at,variant_id,delivered_key,customer_info')
+          .order('created_at', { ascending: false }),
         supabase.rpc('get_my_community_raffle_entries'),
       ]);
       if (salesError) throw salesError;
@@ -102,28 +152,54 @@ export default function ProfilePage() {
         ticketsByOrder.set(entry.order_id, Number(entry.ticket_count) || 0);
       }
 
-      const grouped = new Map<string, Transaction & { statuses: string[] }>();
+      const grouped = new Map<string, {
+        amount: number;
+        createdAt: string;
+        statuses: string[];
+        items: TransactionItem[];
+      }>();
       for (const row of (sales ?? []) as SaleRow[]) {
+        const info = isRecord(row.customer_info) ? row.customer_info : {};
+        const metadataItems = Array.isArray(info.items) ? info.items.filter(isRecord) : [];
+        const matchingItems = metadataItems.filter((item) => item.variantId === row.variant_id);
+        const metadataItem = matchingItems[0];
+        const quantity = matchingItems.reduce((sum, item) => {
+          const itemQuantity = Number(item.quantity);
+          return sum + (Number.isInteger(itemQuantity) && itemQuantity > 0 ? itemQuantity : 0);
+        }, 0) || 1;
         const transaction = grouped.get(row.order_id) ?? {
-          orderId: row.order_id,
           amount: 0,
-          status: row.status,
           createdAt: row.created_at,
-          tickets: ticketsByOrder.get(row.order_id) ?? 0,
           statuses: [],
+          items: [],
         };
         transaction.amount += Number(row.total) || 0;
         transaction.statuses.push(row.status);
-        if (row.created_at > transaction.createdAt) transaction.createdAt = row.created_at;
+        if (row.created_at < transaction.createdAt) transaction.createdAt = row.created_at;
+        const orderTotal = Number(info.order_total);
+        if (Number.isFinite(orderTotal)) transaction.amount = orderTotal;
+        transaction.items.push({
+          variantId: row.variant_id,
+          name: typeof metadataItem?.name === 'string' ? metadataItem.name : row.variant_id,
+          quantity,
+          amount: Number(row.total) || 0,
+          status: row.status,
+          deliveredKey: typeof row.delivered_key === 'string' && row.delivered_key ? row.delivered_key : null,
+        });
         grouped.set(row.order_id, transaction);
       }
 
-      const rows = Array.from(grouped.values()).map(({ statuses, ...transaction }) => ({
-        ...transaction,
+      const rows = Array.from(grouped.entries()).map(([orderId, transaction]) => ({
+        orderId,
         amount: Number(transaction.amount.toFixed(2)),
-        status: statuses.every((status) => approvedStatuses.has(status))
-          ? 'aprobado'
-          : statuses.find((status) => !approvedStatuses.has(status)) ?? transaction.status,
+        status: getOrderStatus(transaction.statuses),
+        createdAt: transaction.createdAt,
+        tickets: ticketsByOrder.get(orderId) ?? 0,
+        items: transaction.items,
+        isApproved: transaction.statuses.length > 0
+          && transaction.statuses.every((status) => approvedStatuses.has(status)),
+        isDelivered: transaction.statuses.length > 0
+          && transaction.statuses.every((status) => status === 'completado' || status === 'entregado'),
       })).sort((a, b) => Date.parse(b.createdAt) - Date.parse(a.createdAt));
       setTransactions(rows);
       setTicketsTotal(Array.from(ticketsByOrder.values()).reduce((sum, count) => sum + count, 0));
@@ -132,7 +208,7 @@ export default function ProfilePage() {
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : 'No se pudieron cargar tus compras y tickets.');
     } finally {
-      setLoadingData(false);
+      if (showLoading) setLoadingData(false);
     }
   }, []);
 
@@ -142,13 +218,84 @@ export default function ProfilePage() {
       setTicketsTotal(0);
       return;
     }
-    void loadTransactions(user);
+
+    setTransactions([]);
+    setTicketsTotal(0);
+    let active = true;
+    let requestPending = false;
+    let refreshAfterRequest = false;
+    let refreshTimeout: ReturnType<typeof setTimeout> | undefined;
+    let supabase: ReturnType<typeof getSupabaseBrowserClient>;
+    try {
+      supabase = getSupabaseBrowserClient();
+    } catch (cause) {
+      setError(cause instanceof Error ? cause.message : 'No se pudo conectar con Supabase.');
+      void loadTransactions(user, true, true);
+      return () => { active = false; };
+    }
+
+    const reload = async (showLoading = false, linkEmail = false) => {
+      if (requestPending) {
+        refreshAfterRequest = true;
+        return;
+      }
+      requestPending = true;
+      try {
+        await loadTransactions(user, showLoading, linkEmail);
+      } finally {
+        requestPending = false;
+        if (refreshAfterRequest && active) {
+          refreshAfterRequest = false;
+          scheduleRefresh();
+        }
+      }
+    };
+    const scheduleRefresh = () => {
+      if (refreshTimeout) clearTimeout(refreshTimeout);
+      refreshTimeout = setTimeout(() => {
+        refreshTimeout = undefined;
+        void reload();
+      }, 200);
+    };
+
+    const channel = supabase
+      .channel(`profile-sales:${user.id}`)
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'sales' }, scheduleRefresh)
+      .subscribe((status) => {
+        if (status === 'SUBSCRIBED') scheduleRefresh();
+        if (status === 'CHANNEL_ERROR' || status === 'TIMED_OUT') {
+          console.error(`Supabase Realtime no pudo actualizar las compras del perfil: ${status}`);
+        }
+      });
+
+    const pollingInterval = window.setInterval(scheduleRefresh, 15000);
+    const refreshOnFocus = () => {
+      if (document.visibilityState === 'visible') scheduleRefresh();
+    };
+    window.addEventListener('focus', refreshOnFocus);
+    void reload(true, true);
+
+    return () => {
+      active = false;
+      if (refreshTimeout) clearTimeout(refreshTimeout);
+      window.clearInterval(pollingInterval);
+      window.removeEventListener('focus', refreshOnFocus);
+      void supabase.removeChannel(channel);
+    };
   }, [loadTransactions, user]);
 
-  const approvedPurchaseCount = useMemo(
-    () => transactions.filter((transaction) => approvedStatuses.has(transaction.status)).length,
+  useEffect(() => {
+    const timer = window.setInterval(() => setClockNow(Date.now()), 1000);
+    return () => window.clearInterval(timer);
+  }, []);
+
+  const approvedTransactions = useMemo(
+    () => transactions.filter((transaction) => transaction.isApproved),
     [transactions],
   );
+  const approvedPurchaseCount = approvedTransactions.length;
+  const deliveredPurchaseCount = transactions.filter((transaction) => transaction.isDelivered).length;
+  const totalSpent = approvedTransactions.reduce((sum, transaction) => sum + transaction.amount, 0);
 
   async function sendMagicLink(event: FormEvent) {
     event.preventDefault();
@@ -306,6 +453,14 @@ export default function ProfilePage() {
                 <p className="text-xs text-slate-400">Compras aprobadas</p>
                 <p className="mt-1 text-2xl font-black text-emerald-300">{approvedPurchaseCount}</p>
               </div>
+              <div className="rounded-2xl border border-purple-500/20 bg-purple-500/5 p-4">
+                <p className="text-xs text-slate-400">Total gastado en compras aprobadas</p>
+                <p className="mt-1 text-2xl font-black text-purple-200">${totalSpent.toFixed(2)}</p>
+              </div>
+              <div className="rounded-2xl border border-cyan-500/20 bg-cyan-500/5 p-4">
+                <p className="text-xs text-slate-400">Pedidos entregados</p>
+                <p className="mt-1 text-2xl font-black text-cyan-200">{deliveredPurchaseCount}</p>
+              </div>
               <div className="rounded-2xl border border-cyan-500/20 bg-cyan-500/5 p-4">
                 <p className="text-xs text-slate-400">Tickets en el ciclo activo</p>
                 <p className="mt-1 text-2xl font-black text-cyan-200">{ticketsTotal}</p>
@@ -341,8 +496,12 @@ export default function ProfilePage() {
                     <p className="py-10 text-center text-sm text-slate-400">No encontramos compras asociadas a este correo.</p>
                   ) : (
                     <div className="mt-4 space-y-3">
-                      {transactions.map((transaction) => (
-                        <article key={transaction.orderId} className="rounded-2xl border border-slate-800 bg-slate-950/70 p-4">
+                      {transactions.map((transaction) => {
+                        const remainingSeconds = transaction.status === 'pendiente'
+                          ? getRemainingValidationSeconds(transaction.createdAt, clockNow)
+                          : null;
+                        return (
+                          <article key={transaction.orderId} className="rounded-2xl border border-slate-800 bg-slate-950/70 p-4">
                           <div className="flex flex-wrap items-start justify-between gap-3">
                             <div>
                               <p className="font-mono text-xs font-bold text-purple-200">Pedido {transaction.orderId.slice(0, 8).toUpperCase()}</p>
@@ -350,17 +509,57 @@ export default function ProfilePage() {
                             </div>
                             <span className={`rounded-full border px-2.5 py-1 text-[10px] font-bold ${getStatusClass(transaction.status)}`}>{getStatusLabel(transaction.status)}</span>
                           </div>
+                          {transaction.status === 'pendiente' && (
+                            <div className="mt-3 flex items-center justify-between gap-3 rounded-xl border border-amber-500/20 bg-amber-500/5 px-3 py-2">
+                              <div>
+                                <p className="text-xs font-bold text-amber-200">Validación del pago pendiente</p>
+                                <p className="mt-0.5 text-[10px] text-slate-400">
+                                  {remainingSeconds === 0
+                                    ? 'Tu pedido sigue registrado y puede tardar un poco más.'
+                                    : 'Tiempo estimado desde la creación del pedido.'}
+                                </p>
+                              </div>
+                              <span className="inline-flex shrink-0 items-center gap-1.5 font-mono text-sm font-bold tabular-nums text-amber-200">
+                                <Clock3 className="h-4 w-4" aria-hidden="true" />
+                                {formatCountdown(remainingSeconds)}
+                              </span>
+                            </div>
+                          )}
+                          <ul className="mt-3 divide-y divide-slate-800 rounded-xl border border-slate-800 bg-slate-950/50 px-3">
+                            {transaction.items.map((item) => (
+                              <li key={item.variantId} className="py-3">
+                                <div className="flex flex-wrap items-start justify-between gap-2">
+                                  <div>
+                                    <p className="text-sm font-semibold text-slate-200">
+                                      {item.name}{item.quantity > 1 ? ` × ${item.quantity}` : ''}
+                                    </p>
+                                    <p className="mt-1 text-[10px] text-slate-500">
+                                      Estado del producto: <span className={approvedStatuses.has(item.status) ? 'text-emerald-300' : 'text-amber-200'}>{getStatusLabel(item.status)}</span>
+                                    </p>
+                                  </div>
+                                  <strong className="shrink-0 font-mono text-xs text-white">${item.amount.toFixed(2)} USD</strong>
+                                </div>
+                                {item.deliveredKey && (
+                                  <div className="mt-2 rounded-lg border border-cyan-500/20 bg-cyan-500/5 p-3">
+                                    <p className="text-[10px] font-bold uppercase tracking-wider text-cyan-300">Clave de despacho</p>
+                                    <p className="mt-1 break-all font-mono text-sm text-white">{item.deliveredKey}</p>
+                                  </div>
+                                )}
+                              </li>
+                            ))}
+                          </ul>
                           <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-slate-800 pt-3">
-                            <span className="text-xs text-slate-400">Total de productos</span>
+                            <span className="text-xs text-slate-400">Total del pedido</span>
                             <strong className="font-mono text-sm text-white">${transaction.amount.toFixed(2)} USD</strong>
                           </div>
-                          {approvedStatuses.has(transaction.status) && transaction.tickets > 0 && (
+                          {transaction.isApproved && transaction.tickets > 0 && (
                             <p className="mt-3 inline-flex items-center gap-1.5 rounded-lg border border-cyan-500/20 bg-cyan-500/5 px-2.5 py-1.5 text-[11px] font-bold text-cyan-200">
                               <Ticket className="h-3.5 w-3.5" /> Suma +{transaction.tickets} tickets por compra aprobada
                             </p>
                           )}
-                        </article>
-                      ))}
+                          </article>
+                        );
+                      })}
                     </div>
                   )}
                 </section>

@@ -70,6 +70,16 @@ async function toAdminOrders(rows: SaleRow[], supabase: ReturnType<typeof getSup
     const createdAt = String(order.created_at);
     const items = saleItems(customerInfo.items);
     const saleRowsByVariant = new Map(orderRows.map((row) => [String(row.variant_id), row]));
+    const statuses = orderRows.map((row) => String(row.status ?? 'pendiente'));
+    const orderStatus = statuses.length > 0 && statuses.every((status) => status === 'completado' || status === 'entregado')
+      ? 'Completado'
+      : statuses.includes('pendiente')
+        ? 'Pendiente'
+        : statuses.some((status) => status === 'completado' || status === 'entregado')
+          ? 'Despacho parcial'
+          : statuses.includes('aprobado')
+            ? 'Pago verificado'
+            : 'Pendiente';
     const totalUsd = Number(customerInfo.order_total);
     const totalBs = Number(customerInfo.total_bs);
     const paymentProofPath = customerInfo.payment_proof_path;
@@ -95,11 +105,7 @@ async function toAdminOrders(rows: SaleRow[], supabase: ReturnType<typeof getSup
       referenceNumber: String(order.payment_reference ?? order.reference ?? ''),
       totalUsd: Number.isFinite(totalUsd) ? totalUsd : orderRows.reduce((sum, row) => sum + Number(row.total || 0), 0),
       totalBs: Number.isFinite(totalBs) ? totalBs : 0,
-      status: orderRows.every((row) => row.status === 'completado')
-        ? 'Completado'
-        : orderRows.some((row) => row.status === 'aprobado' || row.status === 'completado')
-          ? 'Pago verificado'
-          : 'Pendiente',
+      status: orderStatus,
       items: items.length > 0 ? items.map((item) => {
         const saleRow = saleRowsByVariant.get(item.variantId);
         return {

@@ -2414,7 +2414,7 @@ export default function App() {
                           <span className="font-mono font-bold text-purple-400">{sale.id}</span>
                           <span className="text-slate-400 ml-2">({sale.date})</span>
                         </div>
-                        <span className={`px-2 py-0.5 rounded font-bold ${sale.status === 'Completado' ? 'bg-cyan-500/20 text-cyan-300 border border-cyan-500/30' : sale.status === 'Pago verificado' ? 'bg-emerald-500/20 text-emerald-400 border border-emerald-500/30' : 'bg-amber-500/20 text-amber-400 border border-amber-500/30'}`}>
+                        <span className={`px-2 py-0.5 rounded font-bold ${sale.status === 'Completado' || sale.status === 'Despacho parcial' ? 'bg-cyan-500/20 text-cyan-300 border border-cyan-500/30' : sale.status === 'Pago verificado' ? 'bg-emerald-500/20 text-emerald-400 border border-emerald-500/30' : 'bg-amber-500/20 text-amber-400 border border-amber-500/30'}`}>
                           {sale.status}
                         </span>
                       </div>
@@ -2501,7 +2501,7 @@ export default function App() {
                                     ))
                                     : <p className="self-center text-[11px] text-slate-500">Sin precios de proveedores registrados para esta variante.</p>}
                                 </div>
-                                {item.status === 'completado' ? (
+                                {item.status === 'completado' || item.status === 'entregado' ? (
                                   <div className="rounded-lg border border-cyan-500/30 bg-cyan-950/20 p-3">
                                     <p className="text-[10px] font-bold uppercase tracking-wide text-cyan-300">Producto despachado</p>
                                     <p className="mt-1 break-all font-mono text-xs text-white">{item.deliveredKey}</p>
