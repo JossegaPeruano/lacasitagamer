@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server';
 import { SERVICE_FEE_USD } from '../../../lib/pricing/constants';
-import { getSupabaseServerClient } from '../../../lib/supabase/server';
+import { getSupabaseAuthClient, getSupabaseServerClient } from '../../../lib/supabase/server';
 import { notifyNewSaleToTelegram } from '../../../lib/telegram';
 
 export const runtime = 'nodejs';
@@ -91,6 +91,7 @@ function getSalesCheckoutDiagnostic(error: unknown) {
   return {
     message,
     code: typeof errorFields.code === 'string' ? errorFields.code : null,
+    status: typeof errorFields.status === 'number' ? errorFields.status : null,
     details: typeof errorFields.details === 'string' ? errorFields.details : null,
     hint: typeof errorFields.hint === 'string' ? errorFields.hint : null,
     column: typeof errorFields.column === 'string' ? errorFields.column : null,
@@ -106,7 +107,6 @@ function logSalesCheckoutError(error: unknown, operation: string) {
 }
 
 async function sendCustomerAccessEmail(
-  supabase: ReturnType<typeof getSupabaseServerClient>,
   email: string,
   name: string,
   request: Request,
@@ -116,18 +116,21 @@ async function sendCustomerAccessEmail(
     const redirectOrigin = configuredSiteUrl
       ? new URL(configuredSiteUrl).origin
       : new URL(request.url).origin;
-    const { error } = await supabase.auth.signInWithOtp({
+    const { error } = await getSupabaseAuthClient().auth.signInWithOtp({
       email,
       options: {
         shouldCreateUser: true,
-        emailRedirectTo: `${redirectOrigin}/perfil`,
+        emailRedirectTo: new URL('/perfil', redirectOrigin).toString(),
         data: { full_name: name },
       },
     });
     if (error) throw error;
     return { sent: true as const };
   } catch (error) {
-    console.error('[api/sales] El pedido se registró, pero no se pudo enviar el acceso al cliente.', error);
+    console.error('[api/sales] El pedido se registró, pero no se pudo enviar el acceso al cliente.', {
+      ...getSalesCheckoutDiagnostic(error),
+      operation: 'solicitar magic link mediante Supabase Auth',
+    });
     return {
       sent: false as const,
       warning: 'El pedido quedó registrado, pero no se pudo enviar el enlace de acceso. Puedes solicitarlo desde /perfil.',
@@ -138,12 +141,11 @@ async function sendCustomerAccessEmail(
 async function respondWithCustomerAccess(
   orderId: string,
   status: number,
-  supabase: ReturnType<typeof getSupabaseServerClient>,
   email: string,
   name: string,
   request: Request,
 ) {
-  const accessEmail = await sendCustomerAccessEmail(supabase, email, name, request);
+  const accessEmail = await sendCustomerAccessEmail(email, name, request);
   return NextResponse.json({ orderId, accessEmail }, { status, headers: noStoreHeaders });
 }
 
@@ -339,7 +341,7 @@ export async function POST(request: Request) {
       })) {
         return NextResponse.json({ error: 'El identificador del pedido ya fue utilizado para otra solicitud.' }, { status: 409, headers: noStoreHeaders });
       }
-      return respondWithCustomerAccess(orderId, 200, supabase, normalizedEmail, normalizedName, request);
+      return respondWithCustomerAccess(orderId, 200, normalizedEmail, normalizedName, request);
     }
 
     const variantIds = Array.from(new Set(items.map((item) => item.variantId)));
@@ -442,7 +444,7 @@ export async function POST(request: Request) {
           items,
           total,
         })) {
-          return respondWithCustomerAccess(orderId, 200, supabase, normalizedEmail, normalizedName, request);
+          return respondWithCustomerAccess(orderId, 200, normalizedEmail, normalizedName, request);
         }
       }
       throw insertError;
@@ -462,7 +464,7 @@ export async function POST(request: Request) {
       bankName: normalizedBankName,
     });
 
-    return respondWithCustomerAccess(orderId, 201, supabase, normalizedEmail, normalizedName, request);
+    return respondWithCustomerAccess(orderId, 201, normalizedEmail, normalizedName, request);
   } catch (error) {
     if (uploadedProofPath && supabaseClient) {
       try {

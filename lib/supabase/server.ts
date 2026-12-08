@@ -2,15 +2,10 @@ import 'server-only';
 import { createClient } from '@supabase/supabase-js';
 import { isAdminUser } from './admin';
 
-export function getSupabaseServerClient() {
+function getSupabaseProjectUrl() {
   const rawUrl = process.env.NEXT_PUBLIC_SUPABASE_URL || '';
-  const serviceRoleKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
-
   if (!rawUrl) {
     throw new Error('Falta NEXT_PUBLIC_SUPABASE_URL en el entorno del servidor.');
-  }
-  if (!serviceRoleKey) {
-    throw new Error('Falta SUPABASE_SERVICE_ROLE_KEY en el entorno del servidor.');
   }
 
   let supabaseUrl: string;
@@ -25,7 +20,30 @@ export function getSupabaseServerClient() {
     throw new Error('NEXT_PUBLIC_SUPABASE_URL no es una URL HTTPS válida del proyecto Supabase.');
   }
 
-  return createClient(supabaseUrl, serviceRoleKey, {
+  return supabaseUrl;
+}
+
+export function getSupabaseServerClient() {
+  const serviceRoleKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
+  if (!serviceRoleKey) {
+    throw new Error('Falta SUPABASE_SERVICE_ROLE_KEY en el entorno del servidor.');
+  }
+
+  return createClient(getSupabaseProjectUrl(), serviceRoleKey, {
+    auth: {
+      autoRefreshToken: false,
+      persistSession: false,
+    },
+  });
+}
+
+export function getSupabaseAuthClient() {
+  const anonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
+  if (!anonKey) {
+    throw new Error('Falta NEXT_PUBLIC_SUPABASE_ANON_KEY en el entorno del servidor.');
+  }
+
+  return createClient(getSupabaseProjectUrl(), anonKey, {
     auth: {
       autoRefreshToken: false,
       persistSession: false,
