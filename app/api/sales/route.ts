@@ -116,11 +116,12 @@ function isExistingAuthUserError(error: unknown) {
 
 async function sendCustomerAccessEmail(
   supabase: ReturnType<typeof getSupabaseServerClient>,
+  orderId: string,
   email: string,
   name: string,
   request: Request,
 ) {
-  let operation = 'crear usuario mediante Supabase Auth Admin';
+  let operation = 'crear usuario y enviar invitación mediante Supabase Auth Admin';
 
   try {
     const configuredSiteUrl = process.env.NEXT_PUBLIC_SITE_URL;
@@ -128,14 +129,20 @@ async function sendCustomerAccessEmail(
       ? new URL(configuredSiteUrl).origin
       : new URL(request.url).origin;
     const redirectTo = new URL('/perfil', redirectOrigin).toString();
-    const { error: createError } = await supabase.auth.admin.createUser({
-      email,
-      email_confirm: false,
-      user_metadata: { full_name: name },
-    });
-    if (createError && !isExistingAuthUserError(createError)) throw createError;
 
-    operation = 'enviar Magic Link mediante Supabase Auth SMTP';
+    console.info('[api/sales] Solicitando alta e invitación de Auth para el pedido.', { orderId });
+    const { error: inviteError } = await supabase.auth.admin.inviteUserByEmail(email, {
+      redirectTo,
+      data: { full_name: name },
+    });
+    if (!inviteError) {
+      console.info('[api/sales] Auth aceptó la invitación del pedido.', { orderId });
+      return { sent: true as const };
+    }
+    if (!isExistingAuthUserError(inviteError)) throw inviteError;
+
+    console.info('[api/sales] La cuenta Auth ya existe; se solicitará un Magic Link.', { orderId });
+    operation = 'enviar Magic Link para usuario Auth existente mediante Supabase Auth SMTP';
     const { error: emailError } = await getSupabaseAuthClient().auth.signInWithOtp({
       email,
       options: {
@@ -144,9 +151,11 @@ async function sendCustomerAccessEmail(
       },
     });
     if (emailError) throw emailError;
+    console.info('[api/sales] Supabase Auth aceptó el envío del Magic Link.', { orderId });
     return { sent: true as const };
   } catch (error) {
     console.error('[api/sales] El pedido se registró, pero no se pudo enviar el acceso al cliente.', {
+      orderId,
       ...getSalesCheckoutDiagnostic(error),
       operation,
     });
@@ -165,7 +174,7 @@ async function respondWithCustomerAccess(
   name: string,
   request: Request,
 ) {
-  const accessEmail = await sendCustomerAccessEmail(supabase, email, name, request);
+  const accessEmail = await sendCustomerAccessEmail(supabase, orderId, email, name, request);
   return NextResponse.json({ orderId, accessEmail }, { status, headers: noStoreHeaders });
 }
 
