@@ -639,10 +639,14 @@ export default function ProfilePage() {
                     <button type="submit" disabled={busyAction !== null || newEmail.trim().toLowerCase() === user.email?.toLowerCase()} className="rounded-xl border border-slate-700 px-4 py-2.5 text-xs font-bold text-slate-200 hover:bg-slate-800 disabled:opacity-50">{busyAction === 'email' ? 'Enviando confirmación…' : 'Actualizar correo'}</button>
                   </form>
                   <form onSubmit={updatePassword} className="space-y-3 rounded-2xl border border-slate-800 bg-slate-950/70 p-4">
-                    <label className="block space-y-2 text-xs font-bold text-slate-300">Nueva contraseña
+                    <div>
+                      <p className="text-sm font-bold text-white">Crear una contraseña</p>
+                      <p className="mt-1 text-[11px] leading-5 text-slate-400">Después de confirmar tu Magic Link o iniciar sesión, podrás entrar con este correo y contraseña.</p>
+                    </div>
+                    <label className="block space-y-2 text-xs font-bold text-slate-300">Contraseña nueva
                       <input required type="password" autoComplete="new-password" minLength={8} className={inputClass} value={newPassword} onChange={(event) => setNewPassword(event.target.value)} placeholder="Al menos 8 caracteres" />
                     </label>
-                    <button type="submit" disabled={busyAction !== null} className="rounded-xl border border-slate-700 px-4 py-2.5 text-xs font-bold text-slate-200 hover:bg-slate-800 disabled:opacity-50">{busyAction === 'new-password' ? 'Guardando…' : 'Establecer o cambiar contraseña'}</button>
+                    <button type="submit" disabled={busyAction !== null} className="rounded-xl border border-slate-700 px-4 py-2.5 text-xs font-bold text-slate-200 hover:bg-slate-800 disabled:opacity-50">{busyAction === 'new-password' ? 'Guardando…' : 'Crear contraseña para iniciar sesión'}</button>
                   </form>
                 </section>
               )}

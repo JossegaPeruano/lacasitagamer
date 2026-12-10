@@ -43,6 +43,9 @@ function SuccessContent() {
   const [secondsRemaining, setSecondsRemaining] = useState(480);
   const [deliveredItems, setDeliveredItems] = useState<DeliveredItem[]>([]);
   const [deliveryError, setDeliveryError] = useState<string | null>(null);
+  const [resendingAccess, setResendingAccess] = useState(false);
+  const [accessMessage, setAccessMessage] = useState<string | null>(null);
+  const [accessError, setAccessError] = useState<string | null>(null);
 
   useEffect(() => {
     if (!orderId) return;
@@ -141,6 +144,45 @@ function SuccessContent() {
   );
   const deliveredCount = deliveredItems.filter((item) => item.status === 'completado' && item.deliveredKey).length;
   const allItemsDelivered = deliveredItems.length > 0 && deliveredCount === deliveredItems.length;
+  const statuses = deliveredItems.map((item) => item.status);
+  const orderStatus = deliveredItems.length === 0
+    ? 'Consultando pedido…'
+    : statuses.every((status) => status === 'completado' || status === 'entregado')
+      ? 'Entregado'
+      : statuses.some((status) => status === 'completado' || status === 'entregado')
+        ? 'Despacho parcial'
+        : statuses.every((status) => status === 'aprobado')
+          ? 'Pago aprobado'
+          : 'En validación';
+
+  async function resendAccessLink() {
+    if (!details?.email) return;
+    setResendingAccess(true);
+    setAccessMessage(null);
+    setAccessError(null);
+    try {
+      const response = await fetch('/api/auth/magic-link', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email: details.email.trim().toLowerCase() }),
+      });
+      const result: unknown = await response.json();
+      if (!response.ok) {
+        const message = typeof result === 'object'
+          && result !== null
+          && 'error' in result
+          && typeof result.error === 'string'
+          ? result.error
+          : 'No se pudo reenviar el enlace de acceso.';
+        throw new Error(message);
+      }
+      setAccessMessage(`Enviamos otro enlace a ${details.email}. Revisa también la carpeta de spam.`);
+    } catch (error) {
+      setAccessError(error instanceof Error ? error.message : 'No se pudo reenviar el enlace de acceso.');
+    } finally {
+      setResendingAccess(false);
+    }
+  }
 
   const confetti = useMemo(
     () => Array.from({ length: 36 }, (_, index) => ({
@@ -170,7 +212,7 @@ function SuccessContent() {
         <p className="text-xs font-bold uppercase tracking-[0.2em] text-emerald-300">{allItemsDelivered ? 'Pedido despachado' : 'Pedido recibido'}</p>
         <h1 className="mt-2 text-2xl font-black sm:text-3xl">{allItemsDelivered ? '¡Tu clave está lista!' : '¡Gracias por tu compra!'}</h1>
         <p className="mx-auto mt-3 max-w-md text-sm leading-6 text-slate-300">
-          Tu pedido está siendo revisado y estamos eligiendo la clave correcta
+          Tu pedido quedó registrado. Puedes consultar su estado aquí mientras verificamos el pago y preparamos tu compra.
         </p>
 
         {orderId ? (
@@ -184,6 +226,12 @@ function SuccessContent() {
         )}
 
         {!allItemsDelivered && <div className="mt-6 rounded-2xl border border-purple-500/30 bg-purple-950/20 p-5">
+          <div className="flex items-center justify-between gap-3 text-left">
+            <p className="text-xs font-semibold uppercase tracking-wider text-slate-400">Estado del pedido</p>
+            <span className="rounded-full border border-cyan-400/30 bg-cyan-400/10 px-3 py-1 text-xs font-bold text-cyan-200">
+              {orderStatus}
+            </span>
+          </div>
           <p className="text-xs font-semibold uppercase tracking-wider text-slate-400">Tiempo estimado de validación y despacho</p>
           <p className="mt-2 font-mono text-4xl font-black tabular-nums text-cyan-300" aria-live="polite">{countdown}</p>
           {secondsRemaining === 0 && (
@@ -219,24 +267,40 @@ function SuccessContent() {
             <p className="mt-2 text-xs text-slate-400">
               {details.name ? `${details.name} · ` : ''}Confirmación enviada para: {details.email}
             </p>
-            {details.accessEmail?.sent && (
-              <p role="status" className="mt-3 rounded-xl border border-emerald-500/30 bg-emerald-950/20 px-3 py-2 text-xs text-emerald-200">
-                Enviamos un enlace seguro para acceder a tu perfil. Revisa tu correo y la carpeta de spam.
+            <div className="mt-5 rounded-2xl border border-purple-400/40 bg-purple-950/40 p-4">
+              <p className="text-sm font-black text-white">Tu acceso a la cuenta</p>
+              <p className="mt-2 text-xs leading-5 text-purple-100">
+                {details.accessEmail?.sent
+                  ? 'Enviamos tu enlace seguro de acceso (Magic Link) a:'
+                  : 'El pedido está seguro. No pudimos confirmar el envío del enlace; puedes solicitar uno ahora a:'}
               </p>
-            )}
-            {details.accessEmail && !details.accessEmail.sent && (
-              <p role="status" className="mt-3 rounded-xl border border-amber-500/30 bg-amber-950/20 px-3 py-2 text-xs text-amber-200">
-                {details.accessEmail.warning ?? 'El pedido quedó registrado, pero no se pudo enviar el enlace de acceso. Puedes solicitarlo desde /perfil.'}
-                {details.accessEmail.authError && (
-                  <span className="mt-1 block break-words text-amber-100/80">
-                    Diagnóstico{details.accessEmail.authError.operation ? ` (${details.accessEmail.authError.operation})` : ''}: {details.accessEmail.authError.message}
-                    {details.accessEmail.authError.code ? ` · código ${details.accessEmail.authError.code}` : ''}
-                    {details.accessEmail.authError.status !== null ? ` · estado ${details.accessEmail.authError.status}` : ''}
-                    {details.accessEmail.authError.details ? ` · detalles: ${details.accessEmail.authError.details}` : ''}
-                  </span>
-                )}
+              <p className="mt-1 break-all text-sm font-black text-cyan-200">{details.email}</p>
+              <p className="mt-2 text-xs text-slate-300">Abre ese enlace para entrar directamente a tu perfil y consultar tu historial. Si no llega o venció, reenvíalo aquí.</p>
+              {details.accessEmail?.warning && !details.accessEmail.sent && (
+                <p className="mt-2 text-xs text-amber-200">{details.accessEmail.warning}</p>
+              )}
+              <div className="mt-4 flex flex-col gap-2 sm:flex-row">
+                <button
+                  type="button"
+                  onClick={() => void resendAccessLink()}
+                  disabled={resendingAccess}
+                  className="inline-flex min-h-11 flex-1 items-center justify-center rounded-xl bg-purple-600 px-4 py-3 text-xs font-black text-white transition hover:bg-purple-500 disabled:opacity-50"
+                >
+                  {resendingAccess ? 'Enviando enlace…' : 'Reenviar enlace de acceso'}
+                </button>
+                <a
+                  href="/perfil?tab=settings"
+                  className="inline-flex min-h-11 flex-1 items-center justify-center rounded-xl border border-slate-600 bg-slate-900 px-4 py-3 text-center text-xs font-bold text-slate-100 transition hover:bg-slate-800"
+                >
+                  Crear una contraseña
+                </a>
+              </div>
+              <p className="mt-2 text-[11px] leading-5 text-slate-400">
+                Para crearla, primero inicia sesión o confirma el Magic Link; después podrás usar correo + contraseña desde tu perfil.
               </p>
-            )}
+              {accessMessage && <p role="status" className="mt-3 text-xs font-semibold text-emerald-200">{accessMessage}</p>}
+              {accessError && <p role="alert" className="mt-3 text-xs text-amber-200">{accessError}</p>}
+            </div>
           </div>
         )}
 

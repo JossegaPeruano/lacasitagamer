@@ -1849,7 +1849,7 @@ export default function App() {
   const handleProcessOrder = async (e) => {
     e.preventDefault();
     setCheckoutError(null);
-    const customerEmail = checkoutCustomer.email.trim();
+    const customerEmail = checkoutCustomer.email.trim().toLowerCase();
     const customerName = checkoutCustomer.name.trim();
     const customerPhone = checkoutCustomer.phone.trim();
     if (!['pago_movil', 'binance'].includes(checkoutForm.paymentMethod)) {

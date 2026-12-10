@@ -1,6 +1,6 @@
 import 'server-only';
 import nodemailer from 'nodemailer';
-import type { SupabaseClient } from '@supabase/supabase-js';
+import type { SupabaseClient, User } from '@supabase/supabase-js';
 
 function isExistingAuthUserError(error: unknown) {
   const fields = typeof error === 'object' && error !== null
@@ -23,7 +23,41 @@ export async function ensureAuthUser(
     ...(fullName ? { user_metadata: { full_name: fullName } } : {}),
   });
   if (error && !isExistingAuthUserError(error)) throw error;
-  return { userId: data.user?.id ?? null, alreadyExists: Boolean(error) };
+  if (data.user?.id) return { userId: data.user.id, alreadyExists: Boolean(error) };
+
+  for (let page = 1; ; page += 1) {
+    const usersResult = await supabaseAdmin.auth.admin.listUsers({
+      page,
+      perPage: 1000,
+    });
+    if (usersResult.error) throw usersResult.error;
+    const users: User[] = usersResult.data.users;
+    const existingUser = users.find((user) => user.email?.trim().toLowerCase() === email);
+    if (existingUser) return { userId: existingUser.id, alreadyExists: true };
+    if (users.length < 1000) break;
+  }
+
+  throw new Error('Supabase Auth indicó que el correo ya existe, pero no se pudo localizar su usuario.');
+}
+
+export async function linkCustomerEmailToUser(
+  supabaseAdmin: SupabaseClient,
+  email: string,
+  userId: string,
+  orderId?: string,
+) {
+  const { error } = await supabaseAdmin
+    .from('customer_email_links')
+    .upsert({ email: email.trim().toLowerCase(), user_id: userId }, { onConflict: 'email' });
+  if (error) throw error;
+
+  if (orderId) {
+    const { error: orderError } = await supabaseAdmin
+      .from('sales')
+      .update({ user_id: userId })
+      .eq('order_id', orderId);
+    if (orderError) throw orderError;
+  }
 }
 
 export async function generateCustomerMagicLink(

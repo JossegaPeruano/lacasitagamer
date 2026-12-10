@@ -6,6 +6,7 @@ import {
   ensureAuthUser,
   generateCustomerMagicLink,
   getAuthEmailDiagnostic,
+  linkCustomerEmailToUser,
   sendCustomerMagicLinkEmail,
 } from '../../../lib/auth-email';
 
@@ -129,6 +130,9 @@ async function sendCustomerAccessEmail(
       userId: user.userId,
       alreadyExists: user.alreadyExists,
     });
+
+    operation = 'asociar el correo y el pedido al usuario Auth';
+    await linkCustomerEmailToUser(supabaseAdmin, email, user.userId, orderId);
 
     operation = 'generar Magic Link con Supabase Auth Admin';
     const siteUrl = process.env.NEXT_PUBLIC_SITE_URL?.trim().replace(/\/+$/, '');
