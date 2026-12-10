@@ -6,7 +6,7 @@ import {
   ensureAuthUser,
   generateCustomerMagicLink,
   getAuthEmailDiagnostic,
-  linkCustomerEmailToUser,
+  linkCustomerEmailToUserBestEffort,
   sendCustomerMagicLinkEmail,
 } from '../../../lib/auth-email';
 
@@ -131,8 +131,12 @@ async function sendCustomerAccessEmail(
       alreadyExists: user.alreadyExists,
     });
 
-    operation = 'asociar el correo y el pedido al usuario Auth';
-    await linkCustomerEmailToUser(supabaseAdmin, email, user.userId, orderId);
+    const customerLinkPromise = linkCustomerEmailToUserBestEffort(
+      supabaseAdmin,
+      email,
+      user.userId,
+      orderId,
+    );
 
     operation = 'generar Magic Link con Supabase Auth Admin';
     const siteUrl = process.env.NEXT_PUBLIC_SITE_URL?.trim().replace(/\/+$/, '');
@@ -142,6 +146,7 @@ async function sendCustomerAccessEmail(
     operation = 'enviar Magic Link mediante Gmail SMTP';
     await sendCustomerMagicLinkEmail(email, actionLink);
     console.info('[api/sales] Gmail SMTP aceptó el envío del Magic Link.', { orderId });
+    await customerLinkPromise;
     return { sent: true as const, authError: null };
   } catch (error) {
     const authError = {

@@ -3,7 +3,7 @@ import {
   ensureAuthUser,
   generateCustomerMagicLink,
   getAuthEmailDiagnostic,
-  linkCustomerEmailToUser,
+  linkCustomerEmailToUserBestEffort,
   sendCustomerMagicLinkEmail,
 } from '../../../../lib/auth-email';
 import { getSupabaseServerClient } from '../../../../lib/supabase/server';
@@ -39,7 +39,11 @@ export async function POST(request: Request) {
     const supabaseAdmin = getSupabaseServerClient();
     const normalizedEmail = email.trim().toLowerCase();
     const user = await ensureAuthUser(supabaseAdmin, normalizedEmail);
-    await linkCustomerEmailToUser(supabaseAdmin, normalizedEmail, user.userId);
+    const customerLinkPromise = linkCustomerEmailToUserBestEffort(
+      supabaseAdmin,
+      normalizedEmail,
+      user.userId,
+    );
 
     const siteUrl = process.env.NEXT_PUBLIC_SITE_URL?.trim().replace(/\/+$/, '');
     if (!siteUrl) throw new Error('Falta NEXT_PUBLIC_SITE_URL en el entorno del servidor.');
@@ -49,6 +53,7 @@ export async function POST(request: Request) {
       `${siteUrl}/perfil`,
     );
     await sendCustomerMagicLinkEmail(normalizedEmail, actionLink);
+    await customerLinkPromise;
 
     return NextResponse.json({ sent: true }, { headers: noStoreHeaders });
   } catch (error) {

@@ -60,6 +60,33 @@ export async function linkCustomerEmailToUser(
   }
 }
 
+export async function linkCustomerEmailToUserBestEffort(
+  supabaseAdmin: SupabaseClient,
+  email: string,
+  userId: string,
+  orderId?: string,
+) {
+  let timeout: ReturnType<typeof setTimeout> | undefined;
+  const linkOperation = linkCustomerEmailToUser(supabaseAdmin, email, userId, orderId)
+    .then(() => 'linked' as const)
+    .catch((error: unknown) => {
+      console.error('[auth-email] Falló la vinculación auxiliar del correo del cliente.', error);
+      return 'failed' as const;
+    });
+  const timeoutOperation = new Promise<'timeout'>((resolve) => {
+    timeout = setTimeout(() => resolve('timeout'), 2000);
+  });
+
+  try {
+    const result = await Promise.race([linkOperation, timeoutOperation]);
+    if (result === 'timeout') {
+      console.warn('[auth-email] La vinculación auxiliar del correo excedió 2000 ms; el Magic Link ya fue enviado.');
+    }
+  } finally {
+    if (timeout) clearTimeout(timeout);
+  }
+}
+
 export async function generateCustomerMagicLink(
   supabaseAdmin: SupabaseClient,
   email: string,
