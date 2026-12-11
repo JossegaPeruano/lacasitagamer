@@ -814,6 +814,13 @@ const STORE_CATALOG = MOCK_GAMES.filter((game) => [
   'g-nin-5',
   'g-nin-10',
   'g-nin-65',
+  'm-fortnite-15',
+  'm-fortnite-20',
+  'm-fortnite-50',
+  'm-fortnite-100',
+  'm-freefire-310',
+  'm-freefire-1060',
+  'm-freefire-2180',
 ].includes(game.id));
 
 type StoreProduct = (typeof MOCK_GAMES)[number];
