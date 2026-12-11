@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="480" viewBox="0 0 720 480" fill="none">
+  <defs>
+    <linearGradient id="bg" x1="50" y1="0" x2="670" y2="480" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#431407"/>
+      <stop offset=".5" stop-color="#9A3412"/>
+      <stop offset="1" stop-color="#111827"/>
+    </linearGradient>
+    <linearGradient id="gem" x1="272" y1="119" x2="448" y2="330" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#FEF3C7"/>
+      <stop offset=".42" stop-color="#FDBA74"/>
+      <stop offset="1" stop-color="#F43F5E"/>
+    </linearGradient>
+    <filter id="glow" x="160" y="24" width="400" height="408" color-interpolation-filters="sRGB" filterUnits="userSpaceOnUse">
+      <feGaussianBlur stdDeviation="25"/>
+    </filter>
+  </defs>
+  <rect width="720" height="480" rx="32" fill="url(#bg)"/>
+  <path d="m0 349 124-96 111 53 119-162 118 140 95-71 153 89v178H0V349Z" fill="#111827" fill-opacity=".78"/>
+  <circle cx="360" cy="220" r="126" fill="#FB923C" fill-opacity=".4" filter="url(#glow)"/>
+  <path d="m360 104 94 86-47 132h-94l-47-132 94-86Z" fill="url(#gem)" stroke="#FFEDD5" stroke-width="5"/>
+  <path d="m266 190 94 15 94-15M313 322l47-117 47 117M360 104v101" stroke="#FFF7ED" stroke-opacity=".74" stroke-width="4"/>
+  <path d="m121 112 9 23 23 9-23 9-9 23-9-23-23-9 23-9 9-23ZM583 102l8 19 19 8-19 8-8 19-8-19-19-8 19-8 8-19ZM588 295l7 17 17 7-17 7-7 17-7-17-17-7 17-7 7-17Z" fill="#FDE68A"/>
+  <text x="360" y="393" fill="#fff" font-family="Arial, sans-serif" font-size="31" font-weight="800" letter-spacing="3" text-anchor="middle">FREE FIRE</text>
+  <text x="360" y="430" fill="#FED7AA" font-family="Arial, sans-serif" font-size="17" font-weight="700" letter-spacing="5" text-anchor="middle">DIAMONDS • RECARGA</text>
+</svg>

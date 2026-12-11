@@ -337,6 +337,50 @@ const MOCK_GAMES = [
     ]
   },
   {
+    id: "m-fortnite-15",
+    title: "Fortnite - Saldo $15 USD para PaVos (V-Bucks)",
+    slug: "fortnite-saldo-15-usd-v-bucks",
+    category: "Monedas",
+    coverImage: "/images/products/fortnite-vbucks.svg",
+    description: "Recibe saldo digital canjeable directamente en tu cuenta de Epic Games y úsalo para obtener PaVos (V-Bucks), skins y el Pase de Batalla. No solicitamos tu contraseña ni datos de acceso.",
+    variants: [
+      { id: "v-fn-saldo15-glo", platform: "Epic Games", region: "Global", priceUsd: 17.65, stock: 50 }
+    ]
+  },
+  {
+    id: "m-fortnite-20",
+    title: "Fortnite - Saldo $20 USD para PaVos (V-Bucks)",
+    slug: "fortnite-saldo-20-usd-v-bucks",
+    category: "Monedas",
+    coverImage: "/images/products/fortnite-vbucks.svg",
+    description: "Recibe saldo digital canjeable directamente en tu cuenta de Epic Games y úsalo para obtener PaVos (V-Bucks), skins y el Pase de Batalla. No solicitamos tu contraseña ni datos de acceso.",
+    variants: [
+      { id: "v-fn-saldo20-glo", platform: "Epic Games", region: "Global", priceUsd: 23.65, stock: 50 }
+    ]
+  },
+  {
+    id: "m-fortnite-50",
+    title: "Fortnite - Saldo $50 USD para PaVos (V-Bucks)",
+    slug: "fortnite-saldo-50-usd-v-bucks",
+    category: "Monedas",
+    coverImage: "/images/products/fortnite-vbucks.svg",
+    description: "Recibe saldo digital canjeable directamente en tu cuenta de Epic Games y úsalo para obtener PaVos (V-Bucks), skins y el Pase de Batalla. No solicitamos tu contraseña ni datos de acceso.",
+    variants: [
+      { id: "v-fn-saldo50-glo", platform: "Epic Games", region: "Global", priceUsd: 53.40, stock: 50 }
+    ]
+  },
+  {
+    id: "m-fortnite-100",
+    title: "Fortnite - Saldo $100 USD para PaVos (V-Bucks)",
+    slug: "fortnite-saldo-100-usd-v-bucks",
+    category: "Monedas",
+    coverImage: "/images/products/fortnite-vbucks.svg",
+    description: "Recibe saldo digital canjeable directamente en tu cuenta de Epic Games y úsalo para obtener PaVos (V-Bucks), skins y el Pase de Batalla. No solicitamos tu contraseña ni datos de acceso.",
+    variants: [
+      { id: "v-fn-saldo100-glo", platform: "Epic Games", region: "Global", priceUsd: 103.75, stock: 50 }
+    ]
+  },
+  {
     id: "m-valorant-1000",
     title: "Valorant Points - 1,000 VP",
     slug: "valorant-points-1000-vp",
@@ -434,6 +478,42 @@ const MOCK_GAMES = [
     priceHistory30d: { lowest: 9.99, highest: 12.00, isLowest30d: true },
     variants: [
       { id: "v-ff1080-glo", platform: "Multiplataforma", region: "Global", priceUsd: 10.50, stock: 100 }
+    ]
+  },
+  {
+    id: "m-freefire-310",
+    title: "Free Fire - 310 + 31 Diamonds",
+    slug: "free-fire-310-31-diamonds",
+    category: "Monedas",
+    deliveryMode: "player-id",
+    coverImage: "/images/products/free-fire-diamonds.svg",
+    description: "Recarga de 310 + 31 Diamonds directamente en tu cuenta de Garena Free Fire. Solo necesitamos los datos de jugador necesarios para la recarga; nunca pedimos tu contraseña ni exponemos información sensible. Entrega rápida y segura.",
+    variants: [
+      { id: "v-ff-310-31-glo", platform: "Garena Free Fire", region: "Global", priceUsd: 5.90, stock: 100 }
+    ]
+  },
+  {
+    id: "m-freefire-1060",
+    title: "Free Fire - 1,060 Diamonds",
+    slug: "free-fire-1060-diamonds",
+    category: "Monedas",
+    deliveryMode: "player-id",
+    coverImage: "/images/products/free-fire-diamonds.svg",
+    description: "Recarga de 1,060 Diamonds directamente en tu cuenta de Garena Free Fire. Solo necesitamos los datos de jugador necesarios para la recarga; nunca pedimos tu contraseña ni exponemos información sensible. Entrega rápida y segura.",
+    variants: [
+      { id: "v-ff-1060-glo", platform: "Garena Free Fire", region: "Global", priceUsd: 13.65, stock: 100 }
+    ]
+  },
+  {
+    id: "m-freefire-2180",
+    title: "Free Fire - 2,180 + 218 Diamonds",
+    slug: "free-fire-2180-218-diamonds",
+    category: "Monedas",
+    deliveryMode: "player-id",
+    coverImage: "/images/products/free-fire-diamonds.svg",
+    description: "Recarga de 2,180 + 218 Diamonds directamente en tu cuenta de Garena Free Fire. Solo necesitamos los datos de jugador necesarios para la recarga; nunca pedimos tu contraseña ni exponemos información sensible. Entrega rápida y segura.",
+    variants: [
+      { id: "v-ff-2180-218-glo", platform: "Garena Free Fire", region: "Global", priceUsd: 24.00, stock: 100 }
     ]
   },
 

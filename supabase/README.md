@@ -39,6 +39,10 @@ Ejecuta `migrations/20261111150000_dynamic_tiered_pricing.sql` para retirar el t
 
 Ejecuta `migrations/20261111190000_atomic_catalog_price_sync.sql` y después `migrations/20261111193000_sync_exchange_rate_and_recalculate_catalog.sql` para instalar la sincronización atómica que utiliza `/api/cron/sync-catalog`. La tasa Binance P2P (o el respaldo DolarAPI), los costos base y los precios escalonados de esa ruta se actualizan dentro de una transacción PostgreSQL; la migración `20261127000100_binance_p2p_primary_rate.sql` añade el origen explícito. `/api/cron/test-steam` usa la función de margen fijo de USD 3.00.
 
+## Fortnite y Free Fire
+
+Ejecuta `migrations/20261210000300_add_fortnite_free_fire_topups.sql` en el SQL Editor de Supabase para registrar los cuatro saldos Fortnite ($17.65, $23.65, $53.40 y $103.75 USD) y las tres recargas Free Fire ($5.90, $13.65 y $24.00 USD) en `public.product_pricing`. La migración es idempotente por `variant_id`, guarda el precio final USD y calcula `final_price_bs` como `round(final_price_usd * rate, 2)` con la tasa USD vigente de `public.exchange_rates`; `/api/bcv-rate` recalcula el equivalente al actualizarse esa tasa. El catálogo reutiliza la categoría `Monedas` y los filtros existentes de V-Bucks (Fortnite) y Free Fire. Las ilustraciones SVG locales están en `public/images/products/`; si existe una tabla `public.products` con `image_url`, la migración también actualiza sus imágenes.
+
 ## Ofertas de Steam Eneba/G2A
 
 Ejecuta `migrations/20261202000200_add_roblox_xbox_psn_gift_cards.sql` para registrar las tarjetas Roblox de $10/$20/$75 USD, Xbox de $10/$20/$40 USD y PlayStation de $20/$50 USD con los precios finales configurados en el catálogo. Las filas guardan los precios USD exactos y su conversión en Bs. con la tasa USD vigente; `/api/bcv-rate` vuelve a calcular `final_price_bs` cuando cambia la tasa.

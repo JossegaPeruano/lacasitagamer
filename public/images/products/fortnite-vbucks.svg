@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="480" viewBox="0 0 720 480" fill="none">
+  <defs>
+    <linearGradient id="bg" x1="30" y1="20" x2="690" y2="460" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#172554"/>
+      <stop offset=".52" stop-color="#581C87"/>
+      <stop offset="1" stop-color="#0F172A"/>
+    </linearGradient>
+    <linearGradient id="coin" x1="270" y1="112" x2="450" y2="350" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#A5F3FC"/>
+      <stop offset=".48" stop-color="#38BDF8"/>
+      <stop offset="1" stop-color="#6366F1"/>
+    </linearGradient>
+    <filter id="glow" x="170" y="30" width="380" height="390" color-interpolation-filters="sRGB" filterUnits="userSpaceOnUse">
+      <feGaussianBlur stdDeviation="24"/>
+    </filter>
+  </defs>
+  <rect width="720" height="480" rx="32" fill="url(#bg)"/>
+  <path d="M0 370 176 238l85 73 152-171 125 112 182-149v377H0V370Z" fill="#0B1128" fill-opacity=".72"/>
+  <circle cx="360" cy="228" r="130" fill="#38BDF8" fill-opacity=".35" filter="url(#glow)"/>
+  <circle cx="360" cy="218" r="102" fill="url(#coin)" stroke="#E0F2FE" stroke-opacity=".8" stroke-width="5"/>
+  <circle cx="360" cy="218" r="84" stroke="#E0F2FE" stroke-opacity=".42" stroke-width="2"/>
+  <path d="m385 147-67 77h43l-26 65 67-83h-43l26-59Z" fill="#fff"/>
+  <path d="m104 136 9 23 23 9-23 9-9 23-9-23-23-9 23-9 9-23ZM593 104l7 17 17 7-17 7-7 17-7-17-17-7 17-7 7-17ZM577 322l8 20 20 8-20 8-8 20-8-20-20-8 20-8 8-20Z" fill="#FDE68A"/>
+  <text x="360" y="393" fill="#fff" font-family="Arial, sans-serif" font-size="31" font-weight="800" letter-spacing="3" text-anchor="middle">FORTNITE</text>
+  <text x="360" y="430" fill="#BAE6FD" font-family="Arial, sans-serif" font-size="17" font-weight="700" letter-spacing="5" text-anchor="middle">V-BUCKS • EPIC SALDO</text>
+</svg>
