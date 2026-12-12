@@ -8,6 +8,7 @@ import CommunitySection from './components/CommunitySection';
 import CommunityAdminPanel from './components/CommunityAdminPanel';
 import DailySalesPanel from './components/DailySalesPanel';
 import InteractivePriceHistory from './components/InteractivePriceHistory';
+import ProductStripRail from './components/ProductStripRail';
 import { SERVICE_FEE_USD } from '../lib/pricing/constants';
 import { 
   ShoppingCart, Search, Tag, Gamepad2, ShieldCheck, Flame, Wallet,
@@ -3026,6 +3027,13 @@ export default function App() {
                 </div>
               )}
             </div>
+
+            <ProductStripRail
+              products={heroItems}
+              priceForVariant={priceForVariant}
+              priceBsForVariant={priceBsForVariant}
+              onSelectProduct={handleActivityProductClick}
+            />
 
             <CommunitySection />
 
