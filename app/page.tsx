@@ -337,47 +337,36 @@ const MOCK_GAMES = [
     ]
   },
   {
-    id: "m-fortnite-15",
-    title: "Fortnite - Saldo $15 USD para PaVos (V-Bucks)",
-    slug: "fortnite-saldo-15-usd-v-bucks",
+    id: "m-fortnite-psn-10",
+    title: "Fortnite - Saldo $10 USD para PaVos",
+    slug: "fortnite-saldo-psn-10-usd-pavos",
     category: "Monedas",
     coverImage: "/images/products/fortnite-vbucks.svg",
-    description: "Recibe saldo digital canjeable directamente en tu cuenta de Epic Games y úsalo para obtener PaVos (V-Bucks), skins y el Pase de Batalla. No solicitamos tu contraseña ni datos de acceso.",
+    description: "Compra saldo PSN para conseguir PaVos (V-Bucks) de Fortnite. Como referencia, $10 de saldo cubren el Pase de Batalla de $8.99 y algo más; 800 PaVos cubren esa referencia. Canje directo en tu cuenta, sin solicitar contraseñas.",
     variants: [
-      { id: "v-fn-saldo15-glo", platform: "Epic Games", region: "Global", priceUsd: 17.65, stock: 50 }
+      { id: "v-fn-psn10-us", platform: "PlayStation", region: "US Store", priceUsd: 12.89, stock: 50 }
     ]
   },
   {
-    id: "m-fortnite-20",
-    title: "Fortnite - Saldo $20 USD para PaVos (V-Bucks)",
-    slug: "fortnite-saldo-20-usd-v-bucks",
+    id: "m-fortnite-psn-25",
+    title: "Fortnite - Saldo $25 USD para PaVos",
+    slug: "fortnite-saldo-psn-25-usd-pavos",
     category: "Monedas",
     coverImage: "/images/products/fortnite-vbucks.svg",
-    description: "Recibe saldo digital canjeable directamente en tu cuenta de Epic Games y úsalo para obtener PaVos (V-Bucks), skins y el Pase de Batalla. No solicitamos tu contraseña ni datos de acceso.",
+    description: "Compra saldo PSN para conseguir PaVos (V-Bucks) de Fortnite. Como referencia, $10 de saldo cubren el Pase de Batalla de $8.99 y algo más; 800 PaVos cubren esa referencia. Canje directo en tu cuenta, sin solicitar contraseñas.",
     variants: [
-      { id: "v-fn-saldo20-glo", platform: "Epic Games", region: "Global", priceUsd: 23.65, stock: 50 }
+      { id: "v-fn-psn25-us", platform: "PlayStation", region: "US Store", priceUsd: 27.65, stock: 50 }
     ]
   },
   {
-    id: "m-fortnite-50",
-    title: "Fortnite - Saldo $50 USD para PaVos (V-Bucks)",
-    slug: "fortnite-saldo-50-usd-v-bucks",
+    id: "m-fortnite-psn-100",
+    title: "Fortnite - Saldo $100 USD para PaVos",
+    slug: "fortnite-saldo-psn-100-usd-pavos",
     category: "Monedas",
     coverImage: "/images/products/fortnite-vbucks.svg",
-    description: "Recibe saldo digital canjeable directamente en tu cuenta de Epic Games y úsalo para obtener PaVos (V-Bucks), skins y el Pase de Batalla. No solicitamos tu contraseña ni datos de acceso.",
+    description: "Compra saldo PSN para conseguir PaVos (V-Bucks) de Fortnite. Como referencia, $10 de saldo cubren el Pase de Batalla de $8.99 y algo más; 800 PaVos cubren esa referencia. Canje directo en tu cuenta, sin solicitar contraseñas.",
     variants: [
-      { id: "v-fn-saldo50-glo", platform: "Epic Games", region: "Global", priceUsd: 53.40, stock: 50 }
-    ]
-  },
-  {
-    id: "m-fortnite-100",
-    title: "Fortnite - Saldo $100 USD para PaVos (V-Bucks)",
-    slug: "fortnite-saldo-100-usd-v-bucks",
-    category: "Monedas",
-    coverImage: "/images/products/fortnite-vbucks.svg",
-    description: "Recibe saldo digital canjeable directamente en tu cuenta de Epic Games y úsalo para obtener PaVos (V-Bucks), skins y el Pase de Batalla. No solicitamos tu contraseña ni datos de acceso.",
-    variants: [
-      { id: "v-fn-saldo100-glo", platform: "Epic Games", region: "Global", priceUsd: 103.75, stock: 50 }
+      { id: "v-fn-psn100-us", platform: "PlayStation", region: "US Store", priceUsd: 103.75, stock: 50 }
     ]
   },
   {
@@ -814,10 +803,9 @@ const STORE_CATALOG = MOCK_GAMES.filter((game) => [
   'g-nin-5',
   'g-nin-10',
   'g-nin-65',
-  'm-fortnite-15',
-  'm-fortnite-20',
-  'm-fortnite-50',
-  'm-fortnite-100',
+  'm-fortnite-psn-10',
+  'm-fortnite-psn-25',
+  'm-fortnite-psn-100',
   'm-freefire-310',
   'm-freefire-1060',
   'm-freefire-2180',

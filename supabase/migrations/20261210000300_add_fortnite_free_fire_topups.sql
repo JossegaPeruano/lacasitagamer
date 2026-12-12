@@ -27,18 +27,6 @@ begin
     updated_at
   )
   values
-    ('v-fn-saldo15-glo', 'm-fortnite-15', 0, 'Monedas', 'Epic Games', 50, null, null, 17.65,
-      case when v_usd_rate is null then null else round(17.65 * v_usd_rate, 2) end,
-      v_usd_rate, 0, v_updated_at, v_updated_at),
-    ('v-fn-saldo20-glo', 'm-fortnite-20', 0, 'Monedas', 'Epic Games', 50, null, null, 23.65,
-      case when v_usd_rate is null then null else round(23.65 * v_usd_rate, 2) end,
-      v_usd_rate, 0, v_updated_at, v_updated_at),
-    ('v-fn-saldo50-glo', 'm-fortnite-50', 0, 'Monedas', 'Epic Games', 50, null, null, 53.40,
-      case when v_usd_rate is null then null else round(53.40 * v_usd_rate, 2) end,
-      v_usd_rate, 0, v_updated_at, v_updated_at),
-    ('v-fn-saldo100-glo', 'm-fortnite-100', 0, 'Monedas', 'Epic Games', 50, null, null, 103.75,
-      case when v_usd_rate is null then null else round(103.75 * v_usd_rate, 2) end,
-      v_usd_rate, 0, v_updated_at, v_updated_at),
     ('v-ff-310-31-glo', 'm-freefire-310', 0, 'Monedas', 'Garena Free Fire', 100, null, null, 5.90,
       case when v_usd_rate is null then null else round(5.90 * v_usd_rate, 2) end,
       v_usd_rate, 0, v_updated_at, v_updated_at),
@@ -71,10 +59,9 @@ $$;
 do $$
 declare
   v_fortnite_product_ids text[] := array[
-    'm-fortnite-15',
-    'm-fortnite-20',
-    'm-fortnite-50',
-    'm-fortnite-100'
+    'm-fortnite-psn-10',
+    'm-fortnite-psn-25',
+    'm-fortnite-psn-100'
   ];
   v_free_fire_product_ids text[] := array[
     'm-freefire-310',
