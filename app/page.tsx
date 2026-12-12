@@ -2291,7 +2291,7 @@ export default function App() {
   }, [selectedCategory, selectedSubCategory, selectedPlatformFilter, searchQuery]);
 
   return (
-    <div className="min-h-screen bg-[#070A10] text-slate-100 font-sans pb-20 md:pb-10 selection:bg-purple-600 selection:text-white">
+    <div className="min-h-screen overflow-x-hidden bg-[#070A10] text-slate-100 font-sans pb-[calc(5rem_+_env(safe-area-inset-bottom))] md:pb-10 selection:bg-purple-600 selection:text-white">
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{
@@ -2304,9 +2304,9 @@ export default function App() {
       <div className="fixed top-1/3 right-10 w-96 h-96 bg-cyan-500/10 rounded-full blur-[140px] pointer-events-none" />
 
       {/* HEADER SUPERIOR */}
-      <header className="sticky top-0 z-40 backdrop-blur-xl bg-[#090D16]/85 border-b border-purple-900/30 shadow-lg shadow-purple-950/20">
-        <div className="bg-gradient-to-r from-purple-950 via-indigo-950 to-slate-950 px-4 py-1.5 text-xs text-slate-300 flex justify-between items-center border-b border-purple-800/20">
-          <div className="flex items-center gap-2">
+      <header className="sticky top-0 z-40 border-b border-purple-900/30 bg-[#090D16]/85 pt-[env(safe-area-inset-top)] shadow-lg shadow-purple-950/20 backdrop-blur-xl">
+        <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1 border-b border-purple-800/20 bg-gradient-to-r from-purple-950 via-indigo-950 to-slate-950 px-3 py-1.5 text-xs text-slate-300 sm:px-4">
+          <div className="flex min-w-0 flex-1 flex-wrap items-center gap-x-2">
             <span className="flex h-2 w-2 rounded-full bg-emerald-400 animate-pulse" />
             <span className="text-purple-300 font-semibold">
               {usdVesRateSource === 'fallback' ? 'Tasa DolarAPI (respaldo):' : 'Tasa Binance P2P:'}
@@ -2326,7 +2326,7 @@ export default function App() {
             )}
           </div>
 
-          <div className="flex items-center gap-3">
+          <div className="flex shrink-0 items-center gap-3">
             {isAdminAuthenticated ? (
               <div className="flex items-center gap-2">
                 <span className="bg-purple-900/80 text-purple-200 border border-purple-500/30 text-[10px] font-bold px-2 py-0.5 rounded flex items-center gap-1">
@@ -2350,7 +2350,7 @@ export default function App() {
           </div>
         </div>
 
-        <div className="max-w-7xl mx-auto px-4 py-3 flex items-center justify-between gap-4">
+        <div className="max-w-7xl mx-auto px-3 sm:px-4 py-3 flex items-center justify-between gap-2 sm:gap-4">
           <div 
             onClick={() => setActiveTab('home')}
             className="flex items-center gap-2 cursor-pointer group"
@@ -3778,18 +3778,34 @@ export default function App() {
       )}
 
       {/* MOBILE BOTTOM NAVIGATION BAR */}
-      <nav className="md:hidden fixed bottom-0 left-0 right-0 z-40 bg-[#090D16]/95 backdrop-blur-md border-t border-purple-900/30 px-6 py-2">
-        <div className="flex justify-between items-center">
-          <button onClick={() => setActiveTab('home')} className={`flex flex-col items-center gap-1 ${activeTab === 'home' ? 'text-purple-400' : 'text-slate-500'}`}>
+      <nav aria-label="Navegación móvil" className="md:hidden fixed inset-x-0 bottom-0 z-40 border-t border-purple-900/30 bg-[#090D16]/95 px-3 pt-2 pb-[calc(0.5rem_+_env(safe-area-inset-bottom))] backdrop-blur-md">
+        <div className="mx-auto grid w-full max-w-sm grid-cols-3 items-center gap-2">
+          <button type="button" onClick={() => setActiveTab('home')} className={`flex min-w-0 flex-col items-center justify-center gap-1 py-1 ${activeTab === 'home' ? 'text-purple-400' : 'text-slate-500'}`}>
             <Home className="w-5 h-5" />
             <span className="text-[10px]">Inicio</span>
           </button>
-          <button onClick={() => setIsCartOpen(true)} className="flex flex-col items-center gap-1 text-slate-500">
-            <ShoppingBag className="w-5 h-5" />
+          <button
+            type="button"
+            onClick={() => setIsCartOpen(true)}
+            aria-label={`Abrir carrito${totalCartItems > 0 ? `, ${totalCartItems} productos` : ''}`}
+            className={`relative flex min-w-0 flex-col items-center justify-center gap-1 py-1 ${isCartOpen ? 'text-purple-400' : 'text-slate-500'}`}
+          >
+            <span className="relative inline-flex">
+              <ShoppingBag className="h-5 w-5" />
+              {totalCartItems > 0 && (
+                <span
+                  key={totalCartItems}
+                  aria-live="polite"
+                  className="cart-badge-drop absolute -right-2 -top-1 flex h-5 min-w-5 items-center justify-center rounded-full border border-slate-950 bg-gradient-to-r from-pink-500 to-purple-600 px-1 text-[9px] font-extrabold leading-none text-white shadow-lg"
+                >
+                  {totalCartItems}
+                </span>
+              )}
+            </span>
             <span className="text-[10px]">Carrito</span>
           </button>
-          <a href="/perfil" className={`flex flex-col items-center gap-1 ${activeTab === 'profile' ? 'text-purple-400' : 'text-slate-500'}`}>
-            <User className="w-5 h-5" />
+          <a href="/perfil" className={`flex min-w-0 flex-col items-center justify-center gap-1 py-1 ${activeTab === 'profile' ? 'text-purple-400' : 'text-slate-500'}`}>
+            <User className="h-5 w-5" />
             <span className="text-[10px]">Perfil / Tickets</span>
           </a>
         </div>

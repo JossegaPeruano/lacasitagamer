@@ -24,6 +24,25 @@
   100% { opacity: 0; transform: translateY(24px) rotate(180deg); }
 }
 
+@keyframes cart-badge-drop {
+  0% { opacity: 0; transform: translateY(-8px) scale(.82); }
+  65% { opacity: 1; transform: translateY(2px) scale(1.06); }
+  100% { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+.cart-badge-drop {
+  animation: cart-badge-drop 360ms cubic-bezier(.2, .8, .2, 1) both;
+}
+
+.scrollbar-none {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+.scrollbar-none::-webkit-scrollbar {
+  display: none;
+}
+
 .loot-chest-glow {
   animation: loot-chest-pulse 2.8s ease-in-out infinite;
 }
@@ -68,7 +87,8 @@
   .community-energy-fill::after,
   .loot-chest-glow,
   .loot-chest-glow + svg,
-  .loot-coin {
+  .loot-coin,
+  .cart-badge-drop {
     animation: none;
   }
 }

@@ -49,7 +49,7 @@ export default function ProductStripRail({
         </h2>
         <p className="text-[9px] text-slate-500 sm:text-[10px]">Toca para ver el producto</p>
       </div>
-      <div className="flex gap-1.5 overflow-x-auto overscroll-x-contain pb-1 snap-x snap-mandatory">
+      <div className="scrollbar-none flex touch-pan-x snap-x snap-mandatory scroll-smooth gap-1.5 overflow-x-auto overscroll-x-contain pb-1">
         {strips.map(({ id, label, product, variant }) => {
           const priceUsd = priceForVariant(variant);
           const priceBs = priceBsForVariant(variant);
