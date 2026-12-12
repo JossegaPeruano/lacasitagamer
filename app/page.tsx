@@ -1131,6 +1131,7 @@ export default function App() {
   const [selectedPlatformFilter] = useState('Todas');
   const [searchQuery, setSearchQuery] = useState('');
   const [currentSlide, setCurrentSlide] = useState(0);
+  const [flippedProductIds, setFlippedProductIds] = useState<Set<string>>(() => new Set());
   const [activeTab, setActiveTab] = useState('home'); // 'home' | 'profile' | 'admin'
   const [, setAddedToast] = useState(null);
 
@@ -3143,13 +3144,16 @@ export default function App() {
                   const activeVariant = game.variants.find(v => v.id === activeVariantId) || game.variants[0];
                   const currentPriceUsd = priceForVariant(activeVariant);
                   const history = game.priceHistory30d || { lowest: currentPriceUsd * 0.95, highest: currentPriceUsd * 1.15, isLowest30d: false };
+                  const isFlipped = flippedProductIds.has(game.id);
 
                   return (
                     <div 
                       key={game.id}
                       id={`product-${game.id}`}
-                      className="scroll-mt-24 bg-slate-900/90 border border-slate-800 hover:border-purple-500/50 rounded-2xl overflow-hidden shadow-lg transition flex flex-col justify-between"
+                      className="scroll-mt-24 [perspective:1000px] bg-slate-900/90 border border-slate-800 hover:border-purple-500/50 rounded-2xl overflow-hidden shadow-lg transition"
                     >
+                      <div className={`grid [transform-style:preserve-3d] transition-transform duration-700 ease-in-out motion-reduce:transition-none ${isFlipped ? '[transform:rotateY(180deg)]' : ''}`}>
+                      <div className="col-start-1 row-start-1 flex flex-col justify-between [backface-visibility:hidden]">
                       <div>
                         <div className="relative h-40 overflow-hidden bg-slate-950">
                           <img 
@@ -3239,8 +3243,8 @@ export default function App() {
                         </div>
                       </div>
 
-                      <div className="p-3 pt-2 border-t border-slate-800/60 flex items-center justify-between">
-                        <div>
+                      <div className="p-3 pt-2 border-t border-slate-800/60 flex flex-wrap items-center justify-between gap-2">
+                        <div className="min-w-0">
                           {/* PRECIO PRIMARIO EN BOLÍVARES (Bs.) */}
                           <span className="text-xl font-black text-cyan-300 font-mono block">
                             {priceBsForVariant(activeVariant)} Bs.
@@ -3251,12 +3255,73 @@ export default function App() {
                           </p>
                         </div>
 
-                        <button 
-                          onClick={() => addToCart(game, activeVariant)}
-                          className="bg-purple-600 hover:bg-purple-500 text-white px-3 py-2 rounded-xl text-xs font-bold transition flex items-center gap-1 shadow-md shadow-purple-950"
+                        <div className="flex shrink-0 items-center gap-1.5">
+                          <button
+                            type="button"
+                            onClick={(event) => {
+                              event.stopPropagation();
+                              addToCart(game, activeVariant);
+                            }}
+                            className="bg-purple-600 hover:bg-purple-500 text-white px-2 py-2 rounded-xl text-[10px] sm:text-xs font-bold transition flex items-center gap-1 shadow-md shadow-purple-950 whitespace-nowrap"
+                          >
+                            <ShoppingCart className="w-4 h-4" /> Añadir
+                          </button>
+                          <button
+                            type="button"
+                            aria-pressed={isFlipped}
+                            onClick={(event) => {
+                              event.stopPropagation();
+                              setFlippedProductIds((current) => {
+                                const next = new Set(current);
+                                if (next.has(game.id)) {
+                                  next.delete(game.id);
+                                } else {
+                                  next.add(game.id);
+                                }
+                                return next;
+                              });
+                            }}
+                            className="rounded-xl border border-cyan-500/40 bg-slate-950 px-2 py-2 text-[10px] sm:text-xs font-bold text-cyan-200 transition hover:border-cyan-300 hover:bg-slate-800 whitespace-nowrap"
+                          >
+                            Instrucciones
+                          </button>
+                        </div>
+                      </div>
+                      </div>
+
+                      <div
+                        aria-labelledby={`product-details-${game.id}`}
+                        className="col-start-1 row-start-1 flex min-h-[420px] flex-col justify-between self-stretch bg-slate-900/95 p-4 [transform:rotateY(180deg)] [backface-visibility:hidden]"
+                      >
+                        <div className="space-y-4">
+                          <div>
+                            <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-cyan-300">Detalles del producto</p>
+                            <h3 id={`product-details-${game.id}`} className="mt-1 text-lg font-black text-white">
+                              Instrucciones y detalles
+                            </h3>
+                          </div>
+                          <p className="text-sm leading-6 text-slate-300">
+                            {game.description || getProductCardDescription(game, activeVariant)}
+                          </p>
+                          <p className="rounded-xl border border-slate-700/80 bg-slate-950/70 p-3 text-xs leading-5 text-slate-400">
+                            Lorem ipsum dolor sit amet, consectetur adipiscing elit. Praesent commodo cursus magna, vel scelerisque nisl consectetur.
+                          </p>
+                        </div>
+                        <button
+                          type="button"
+                          onClick={(event) => {
+                            event.stopPropagation();
+                            setFlippedProductIds((current) => {
+                              const next = new Set(current);
+                              next.delete(game.id);
+                              return next;
+                            });
+                          }}
+                          className="mt-5 w-full rounded-xl border border-purple-400/40 bg-purple-600 px-4 py-2.5 text-sm font-bold text-white transition hover:bg-purple-500"
                         >
-                          <ShoppingCart className="w-4 h-4" /> Añadir
+                          Volver a la tarjeta
                         </button>
+                      </div>
                       </div>
                     </div>
                   );

@@ -1,6 +1,6 @@
 'use client';
 
-import { Suspense, useEffect, useMemo, useState } from 'react';
+import { Suspense, useEffect, useMemo, useState, type FormEvent } from 'react';
 import { useSearchParams } from 'next/navigation';
 import { getSupabaseBrowserClient } from '../../../lib/supabase/browser';
 
@@ -46,6 +46,12 @@ function SuccessContent() {
   const [resendingAccess, setResendingAccess] = useState(false);
   const [accessMessage, setAccessMessage] = useState<string | null>(null);
   const [accessError, setAccessError] = useState<string | null>(null);
+  const [passwordSessionEmail, setPasswordSessionEmail] = useState<string | null>(null);
+  const [customerPassword, setCustomerPassword] = useState('');
+  const [isRequestingPasswordLink, setIsRequestingPasswordLink] = useState(false);
+  const [isSavingPassword, setIsSavingPassword] = useState(false);
+  const [passwordMessage, setPasswordMessage] = useState<string | null>(null);
+  const [passwordError, setPasswordError] = useState<string | null>(null);
 
   useEffect(() => {
     if (!orderId) return;
@@ -61,6 +67,39 @@ function SuccessContent() {
       console.error('No se pudo recuperar el resumen de confirmación del pedido.', error);
     }
   }, [orderId]);
+
+  useEffect(() => {
+    if (!details?.email) return;
+
+    let active = true;
+    try {
+      const supabase = getSupabaseBrowserClient();
+      const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, session) => {
+        if (active) {
+          setPasswordSessionEmail(session?.user.email?.trim().toLowerCase() ?? null);
+        }
+      });
+
+      void supabase.auth.getSession().then(({ data, error }) => {
+        if (error) throw error;
+        if (active) {
+          setPasswordSessionEmail(data.session?.user.email?.trim().toLowerCase() ?? null);
+        }
+      }).catch((error: unknown) => {
+        if (active) {
+          setPasswordError(error instanceof Error ? error.message : 'No se pudo verificar la sesión de la cuenta.');
+        }
+      });
+
+      return () => {
+        active = false;
+        subscription.unsubscribe();
+      };
+    } catch (error) {
+      setPasswordError(error instanceof Error ? error.message : 'No se pudo conectar con la cuenta.');
+      return () => { active = false; };
+    }
+  }, [details?.email]);
 
   useEffect(() => {
     if (!orderId) return;
@@ -154,6 +193,65 @@ function SuccessContent() {
         : statuses.every((status) => status === 'aprobado')
           ? 'Pago aprobado'
           : 'En validación';
+
+  async function requestPasswordSetup() {
+    if (!details?.email || !orderId) {
+      setPasswordError('No se pudo identificar el correo de la compra. Vuelve a solicitar el acceso desde tu perfil.');
+      return;
+    }
+
+    setIsRequestingPasswordLink(true);
+    setPasswordMessage(null);
+    setPasswordError(null);
+    try {
+      const redirectTo = new URL('/checkout/success', window.location.origin);
+      redirectTo.searchParams.set('orderId', orderId);
+      const { error } = await getSupabaseBrowserClient().auth.resetPasswordForEmail(
+        details.email.trim().toLowerCase(),
+        { redirectTo: redirectTo.toString() }
+      );
+      if (error) throw error;
+      setPasswordMessage(`Enviamos un enlace seguro a ${details.email}. Ábrelo en este navegador para volver aquí y guardar tu contraseña.`);
+    } catch (error) {
+      setPasswordError(error instanceof Error ? error.message : 'No se pudo enviar el enlace para crear la contraseña.');
+    } finally {
+      setIsRequestingPasswordLink(false);
+    }
+  }
+
+  async function saveCustomerPassword(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    setPasswordMessage(null);
+    setPasswordError(null);
+    if (customerPassword.length < 8) {
+      setPasswordError('La contraseña debe tener al menos 8 caracteres.');
+      return;
+    }
+    if (!details?.email) {
+      setPasswordError('No se pudo verificar el correo asociado a esta compra.');
+      return;
+    }
+
+    setIsSavingPassword(true);
+    try {
+      const supabase = getSupabaseBrowserClient();
+      const { data, error: sessionError } = await supabase.auth.getSession();
+      if (sessionError) throw sessionError;
+      const signedInEmail = data.session?.user.email?.trim().toLowerCase();
+      if (!signedInEmail || signedInEmail !== details.email.trim().toLowerCase()) {
+        throw new Error('Confirma el enlace enviado al correo de esta compra antes de guardar la contraseña.');
+      }
+
+      const { error } = await supabase.auth.updateUser({ password: customerPassword });
+      if (error) throw error;
+      setCustomerPassword('');
+      setPasswordMessage('Contraseña guardada correctamente. Ya puedes iniciar sesión con tu correo y contraseña.');
+    } catch (error) {
+      setPasswordError(error instanceof Error ? error.message : 'No se pudo guardar la contraseña.');
+    } finally {
+      setIsSavingPassword(false);
+    }
+  }
 
   async function resendAccessLink() {
     if (!details?.email) return;
@@ -288,16 +386,57 @@ function SuccessContent() {
                 >
                   {resendingAccess ? 'Enviando enlace…' : 'Reenviar enlace de acceso'}
                 </button>
-                <a
-                  href="/perfil?tab=settings"
-                  className="inline-flex min-h-11 flex-1 items-center justify-center rounded-xl border border-slate-600 bg-slate-900 px-4 py-3 text-center text-xs font-bold text-slate-100 transition hover:bg-slate-800"
+                <button
+                  type="button"
+                  onClick={() => void requestPasswordSetup()}
+                  disabled={isRequestingPasswordLink}
+                  className="inline-flex min-h-11 flex-1 items-center justify-center rounded-xl border border-slate-600 bg-slate-900 px-4 py-3 text-center text-xs font-bold text-slate-100 transition hover:bg-slate-800 disabled:cursor-wait disabled:opacity-50"
                 >
-                  Crear una contraseña
-                </a>
+                  {isRequestingPasswordLink ? 'Enviando enlace…' : 'Crear contraseña'}
+                </button>
               </div>
-              <p className="mt-2 text-[11px] leading-5 text-slate-400">
-                Para crearla, primero inicia sesión o confirma el Magic Link; después podrás usar correo + contraseña desde tu perfil.
-              </p>
+              <div className="mt-4 rounded-xl border border-slate-700 bg-slate-950/70 p-4">
+                <p className="text-xs leading-5 text-slate-300">
+                  Para proteger tu cuenta, primero verificaremos que controlas el correo de esta compra. Después podrás guardar la contraseña aquí, sin salir de esta pantalla.
+                </p>
+                {passwordSessionEmail && details.email
+                  && passwordSessionEmail !== details.email.trim().toLowerCase() && (
+                    <p role="alert" className="mt-3 text-xs text-amber-200">
+                      La sesión abierta pertenece a otro correo. Cierra esa sesión y confirma el enlace enviado a {details.email}.
+                    </p>
+                  )}
+                {details.email && passwordSessionEmail === details.email.trim().toLowerCase() ? (
+                  <form onSubmit={saveCustomerPassword} className="mt-3 space-y-3">
+                    <label htmlFor="checkout-new-password" className="block text-xs font-bold text-slate-200">
+                      Nueva contraseña
+                    </label>
+                    <input
+                      id="checkout-new-password"
+                      type="password"
+                      autoComplete="new-password"
+                      minLength={8}
+                      required
+                      value={customerPassword}
+                      onChange={(event) => setCustomerPassword(event.target.value)}
+                      placeholder="Mínimo 8 caracteres"
+                      className="w-full rounded-lg border border-slate-700 bg-slate-900 px-3 py-2.5 text-sm text-white focus:border-purple-500 focus:outline-none"
+                    />
+                    <button
+                      type="submit"
+                      disabled={isSavingPassword}
+                      className="w-full rounded-xl bg-emerald-600 px-4 py-2.5 text-xs font-black text-white transition hover:bg-emerald-500 disabled:cursor-wait disabled:opacity-50"
+                    >
+                      {isSavingPassword ? 'Guardando…' : 'Guardar contraseña'}
+                    </button>
+                  </form>
+                ) : (
+                  <p className="mt-3 text-[11px] leading-5 text-slate-400">
+                    Pulsa «Crear contraseña» para recibir el enlace seguro. Al abrirlo en este navegador, volverás aquí para establecerla.
+                  </p>
+                )}
+                {passwordMessage && <p role="status" className="mt-3 text-xs font-semibold text-emerald-200">{passwordMessage}</p>}
+                {passwordError && <p role="alert" className="mt-3 text-xs text-amber-200">{passwordError}</p>}
+              </div>
               {accessMessage && <p role="status" className="mt-3 text-xs font-semibold text-emerald-200">{accessMessage}</p>}
               {accessError && <p role="alert" className="mt-3 text-xs text-amber-200">{accessError}</p>}
             </div>
