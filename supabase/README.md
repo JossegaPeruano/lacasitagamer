@@ -35,9 +35,9 @@ Ejecuta `migrations/20261111123000_playstation_price_sync.sql` para registrar `v
 
 El catálogo muestra PlayStation Network Card $10 USD (USA) dentro de Gift Cards, con la variante `PlayStation` / `US Store`; el precio utiliza el snapshot sincronizado cuando está disponible.
 
-Ejecuta `migrations/20261111150000_dynamic_tiered_pricing.sql` para retirar el trigger previo que fijaba el margen de Steam en 33%. La ruta `/api/cron/sync-catalog` conserva su margen escalonado: 33% más un buffer de $0.40 si el costo base es menor a $20, 20% entre $20 y $49.99, y 8% desde $50. En cambio, `/api/cron/test-steam` usa el margen fijo de USD 3.00 definido arriba. Ambas rutas guardan el precio final USD y su conversión a Bs. según Binance P2P o el respaldo DolarAPI.
+Ejecuta `migrations/20261111150000_dynamic_tiered_pricing.sql` para retirar el trigger previo que fijaba el margen de Steam en 33%. La ruta `/api/cron/sync-catalog` conserva su margen escalonado: 33% para costos menores a $20, 20% entre $20 y $49.99, y 8% desde $50. En cambio, `/api/cron/test-steam` usa el margen fijo de USD 3.00 definido arriba. Ambas rutas guardan el precio final USD y su conversión a Bs. según Binance P2P o el respaldo DolarAPI.
 
-Ejecuta `migrations/20261111190000_atomic_catalog_price_sync.sql` y después `migrations/20261111193000_sync_exchange_rate_and_recalculate_catalog.sql` para instalar la sincronización atómica que utiliza `/api/cron/sync-catalog`. La tasa Binance P2P (o el respaldo DolarAPI), los costos base y los precios escalonados de esa ruta se actualizan dentro de una transacción PostgreSQL; la migración `20261127000100_binance_p2p_primary_rate.sql` añade el origen explícito. `/api/cron/test-steam` usa la función de margen fijo de USD 3.00.
+Ejecuta `migrations/20261111190000_atomic_catalog_price_sync.sql` y después `migrations/20261111193000_sync_exchange_rate_and_recalculate_catalog.sql` para instalar la sincronización atómica que utiliza `/api/cron/sync-catalog`. Asegúrate también de aplicar `migrations/20261111200000_catalog_price_excludes_service_fee.sql`, que reemplaza el recálculo anterior con precios escalonados sin el buffer histórico de USD 0.40. La tasa Binance P2P (o el respaldo DolarAPI), los costos base y los precios se actualizan dentro de una transacción PostgreSQL; la migración `20261127000100_binance_p2p_primary_rate.sql` añade el origen explícito. `/api/cron/test-steam` usa la función de margen fijo de USD 3.00.
 
 ## Fortnite y Free Fire
 
@@ -64,7 +64,7 @@ La ruta dinámica `/api/bcv-rate` devuelve la tasa de `exchange_rates` si tiene 
 
 No hay un cron programado en `vercel.json` en este repositorio. Configura `/api/cron/test-steam` en Vercel o en un scheduler externo según el plan y el límite de MontosVE (500 solicitudes/mes en el plan gratuito); una frecuencia de dos horas consume aproximadamente 360 solicitudes al mes. En Vercel Hobby solo se admite una ejecución diaria, por lo que para una frecuencia mayor se necesita un plan compatible o scheduler externo. Configura `CRON_SECRET`, `MONTOSVE_API_KEY` y el `SUPABASE_SERVICE_ROLE_KEY` real en el entorno de despliegue; aplica las migraciones, especialmente la de grants, antes de esperar persistencia de la tasa y los precios.
 
-El checkout separa el precio de los productos del cargo de servicio de USD 0.40. El total incluye el subtotal descontado cuando aplica Gamer Cash Points más ese cargo; Pago Móvil muestra el desglose en USD y Bs. según la tasa Binance P2P (o DolarAPI si está activo el respaldo). El cargo cubre procesamiento digital, soporte y administración.
+El checkout totaliza únicamente los productos, sin cargos de gestión ni descuentos Gamer Cash Points mientras no exista un saldo verificable. Pago Móvil muestra el total en Bs. según la tasa Binance P2P (o DolarAPI si está activo el respaldo).
 
 ## Checkout, ventas y Supabase Realtime
 

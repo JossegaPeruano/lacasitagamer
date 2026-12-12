@@ -223,7 +223,7 @@ export async function GET(request: Request) {
       message: partialSuccess
         ? 'Sincronización parcial: se actualizaron los productos disponibles y se registraron los fallos individuales.'
         : hasSyncedProducts
-          ? 'Sincronización completada exitosamente sin el fee de $0.40 en vitrina.'
+          ? 'Sincronización completada exitosamente.'
           : 'No se pudo actualizar ningún producto.',
     }, { status: hasSyncedProducts ? 200 : 502 });
   } catch (err: any) {

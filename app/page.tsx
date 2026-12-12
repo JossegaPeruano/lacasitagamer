@@ -9,7 +9,6 @@ import CommunityAdminPanel from './components/CommunityAdminPanel';
 import DailySalesPanel from './components/DailySalesPanel';
 import InteractivePriceHistory from './components/InteractivePriceHistory';
 import ProductStripRail from './components/ProductStripRail';
-import { SERVICE_FEE_USD } from '../lib/pricing/constants';
 import { 
   ShoppingCart, Search, Tag, Gamepad2, ShieldCheck, Flame, Wallet,
   Sparkles, Filter, X, Home, ShoppingBag, User, 
@@ -1009,6 +1008,23 @@ type OrderItem = {
   deliveredKey?: string;
 };
 
+type CartItem = {
+  cartItemId: string;
+  gameId: string;
+  variantId: string;
+  title: string;
+  coverImage: string;
+  platform: string;
+  region: string;
+  priceUsd: number;
+  quantity: number;
+};
+
+function normalizeCartQuantity(value: unknown): number {
+  const quantity = Number(value);
+  return Number.isInteger(quantity) && quantity > 0 ? quantity : 0;
+}
+
 type AdminOrder = {
   id: string;
   databaseId: string;
@@ -1124,7 +1140,7 @@ export default function App() {
   }>>({});
 
   // Navegación e Interfaz PWA
-  const [cart, setCart] = useState([]);
+  const [cart, setCart] = useState<CartItem[]>([]);
   const [isCartOpen, setIsCartOpen] = useState(false);
   const [isCheckoutOpen, setIsCheckoutOpen] = useState(false);
   const [selectedCategory, setSelectedCategory] = useState('Todos');
@@ -1730,8 +1746,11 @@ export default function App() {
     }));
   }, [catalogPriceOverrides]);
 
-  const totalCartUsd = cart.reduce((acc, item) => acc + (item.priceUsd * item.quantity), 0);
-  const totalCartItems = cart.reduce((acc, item) => acc + item.quantity, 0);
+  const totalCartUsd = cart.reduce(
+    (acc, item) => acc + (Number(item.priceUsd) * normalizeCartQuantity(item.quantity)),
+    0
+  );
+  const totalCartItems = cart.reduce((acc, item) => acc + normalizeCartQuantity(item.quantity), 0);
 
   // Cálculo de Descuento por Gamer Cash Points (100 puntos = $1 USD)
   const pointsUsdDiscount = useMemo(() => {
@@ -1743,13 +1762,10 @@ export default function App() {
     () => Number(Math.max(0, totalCartUsd - pointsUsdDiscount).toFixed(2)),
     [totalCartUsd, pointsUsdDiscount]
   );
-  const checkoutTotalUsd = Number((finalCheckoutUsd + SERVICE_FEE_USD).toFixed(2));
-  const serviceFeeBs = bcvRate === null ? null : Number((SERVICE_FEE_USD * bcvRate).toFixed(2));
-  const checkoutTotalBs = bcvRate === null ? null : Number((checkoutTotalUsd * bcvRate).toFixed(2));
-  const cartTotalUsdWithServiceFee = Number((totalCartUsd + SERVICE_FEE_USD).toFixed(2));
-  const cartTotalBsWithServiceFee = bcvRate === null
+  const checkoutTotalBs = bcvRate === null ? null : Number((finalCheckoutUsd * bcvRate).toFixed(2));
+  const cartTotalBs = bcvRate === null
     ? null
-    : Number((cartTotalUsdWithServiceFee * bcvRate).toFixed(2));
+    : Number((totalCartUsd * bcvRate).toFixed(2));
   const formatCheckoutBs = (amount: number | null) => amount === null
     ? '—'
     : new Intl.NumberFormat('es-VE', { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(amount);
@@ -1805,7 +1821,9 @@ export default function App() {
     setCart(prev => {
       const existing = prev.find(item => item.cartItemId === cartItemId);
       if (existing) {
-        return prev.map(item => item.cartItemId === cartItemId ? { ...item, quantity: item.quantity + 1 } : item);
+        return prev.map(item => item.cartItemId === cartItemId
+          ? { ...item, quantity: Math.min(25, normalizeCartQuantity(item.quantity) + 1) }
+          : item);
       }
       return [...prev, {
         cartItemId,
@@ -1824,14 +1842,14 @@ export default function App() {
     setTimeout(() => setAddedToast(null), 3000);
   };
 
-  const updateQuantity = (cartItemId, change) => {
+  const updateQuantity = (cartItemId: string, change: -1 | 1) => {
     checkoutRequestKey.current = null;
-    setCart(prev => prev.map(item => {
-      if (item.cartItemId === cartItemId) {
-        const newQty = item.quantity + change;
-        return newQty > 0 ? { ...item, quantity: newQty } : item;
-      }
-      return item;
+    setCart((previous) => previous.flatMap((item) => {
+      if (item.cartItemId !== cartItemId) return [item];
+
+      const currentQuantity = normalizeCartQuantity(item.quantity);
+      const nextQuantity = Math.min(25, currentQuantity + change);
+      return nextQuantity > 0 ? [{ ...item, quantity: nextQuantity }] : [];
     }));
   };
 
@@ -1929,7 +1947,8 @@ export default function App() {
     const customerEmail = checkoutCustomer.email.trim().toLowerCase();
     const customerName = checkoutCustomer.name.trim();
     const customerPhone = checkoutCustomer.phone.trim();
-    if (!['pago_movil', 'binance'].includes(checkoutForm.paymentMethod)) {
+    const paymentMethod = checkoutForm.paymentMethod;
+    if (!['pago_movil', 'binance'].includes(paymentMethod)) {
       setCheckoutError('Selecciona un método de pago válido.');
       return;
     }
@@ -2031,10 +2050,10 @@ export default function App() {
         variantId: String(item.variantId),
         gameId: item.gameId,
         priceUsd: Number(item.priceUsd),
-        quantity: item.quantity,
+        quantity: Number(item.quantity),
       }));
       const subtotal = Number(items.reduce((sum, item) => sum + item.priceUsd * item.quantity, 0).toFixed(2));
-      const orderTotal = Number((subtotal - pointsUsdDiscount + SERVICE_FEE_USD).toFixed(2));
+      const orderTotal = Number((subtotal - pointsUsdDiscount).toFixed(2));
       if (!Number.isFinite(orderTotal) || orderTotal <= 0) {
         throw new Error('El total del pedido no es válido.');
       }
@@ -2043,7 +2062,7 @@ export default function App() {
       requestBody.set('email', customerEmail);
       requestBody.set('name', customerName);
       requestBody.set('phone', customerPhone);
-      requestBody.set('paymentMethod', checkoutForm.paymentMethod);
+      requestBody.set('paymentMethod', paymentMethod);
       requestBody.set(
         'bankName',
         checkoutForm.paymentMethod === 'binance' ? 'Binance' : checkoutForm.bankName.trim()
@@ -2502,8 +2521,10 @@ export default function App() {
                           <p className="text-slate-400">Cliente: <strong className="text-white">{sale.customerEmail}</strong></p>
                           <p className="text-slate-400">WhatsApp: <strong className="text-white">{sale.phone}</strong></p>
                           <p className="text-slate-400">
-                            Pago: <strong className="text-white">{sale.paymentMethod === 'pago_movil' ? 'Pago Móvil' : 'Binance'}</strong>
-                            {' · Banco: '}<strong className="text-white">{sale.bankName}</strong>
+                            Pago: <strong className="text-white">{sale.paymentMethod === 'pago_movil'
+                              ? 'Pago Móvil'
+                              : 'Binance'}</strong>
+                            {sale.bankName && <> · Banco: <strong className="text-white">{sale.bankName}</strong></>}
                             {' · Ref: '}<strong className="text-cyan-300 font-mono">{sale.referenceNumber}</strong>
                           </p>
                           {sale.paymentProofUrl && (
@@ -3659,7 +3680,7 @@ export default function App() {
                     className={checkoutFieldClass}
                   />
                 </div>
-              </div>
+                </div>
 
               <div className="p-3 bg-purple-950/40 border border-purple-800/40 rounded-xl space-y-1 text-xs">
                 <div className="flex justify-between text-slate-300">
@@ -3676,22 +3697,15 @@ export default function App() {
                     )} Bs.</span>
                   </div>
                 )}
-                <div className="flex justify-between text-slate-300">
-                  <span>Gastos de Gestión:</span>
-                  <span className="font-mono">${SERVICE_FEE_USD.toFixed(2)} USD · {formatCheckoutBs(serviceFeeBs)} Bs.</span>
-                </div>
-                <p className="text-[10px] leading-4 text-slate-400">
-                  Este cargo cubre el procesamiento digital, el soporte y la administración de tu compra.
-                </p>
                 <div className="flex justify-between text-slate-200 font-semibold">
                   <span>Total Final USD:</span>
-                  <span className="font-mono">${checkoutTotalUsd.toFixed(2)} USD</span>
+                  <span className="font-mono">${finalCheckoutUsd.toFixed(2)} USD</span>
                 </div>
                 <div className="flex justify-between text-cyan-300 font-bold">
                   <span>{checkoutForm.paymentMethod === 'binance' ? 'Monto a enviar:' : 'Total Final a Transferir:'}</span>
                   <span className="font-mono">
                     {checkoutForm.paymentMethod === 'binance'
-                      ? `${checkoutTotalUsd.toFixed(2)} USDT`
+                      ? `${finalCheckoutUsd.toFixed(2)} USDT`
                       : `${formatCheckoutBs(checkoutTotalBs)} Bs.`}
                   </span>
                 </div>
@@ -3737,9 +3751,24 @@ export default function App() {
                     <div className="flex items-center justify-between mt-2">
                       <span className="font-mono font-bold text-white">${(item.priceUsd * item.quantity).toFixed(2)}</span>
                       <div className="flex items-center gap-2 bg-slate-950 px-2 py-0.5 rounded border border-slate-800">
-                        <button onClick={() => updateQuantity(item.cartItemId, -1)} className="text-slate-400 hover:text-white">-</button>
+                        <button
+                          type="button"
+                          aria-label={`Restar una unidad de ${item.title}; si queda en cero, quitar del carrito`}
+                          onClick={() => updateQuantity(item.cartItemId, -1)}
+                          className="text-slate-400 hover:text-white"
+                        >
+                          -
+                        </button>
                         <span className="text-white font-bold">{item.quantity}</span>
-                        <button onClick={() => updateQuantity(item.cartItemId, 1)} className="text-slate-400 hover:text-white">+</button>
+                        <button
+                          type="button"
+                          aria-label={`Agregar una unidad de ${item.title}`}
+                          onClick={() => updateQuantity(item.cartItemId, 1)}
+                          disabled={normalizeCartQuantity(item.quantity) >= 25}
+                          className="text-slate-400 hover:text-white disabled:cursor-not-allowed disabled:opacity-40"
+                        >
+                          +
+                        </button>
                       </div>
                     </div>
                   </div>
@@ -3754,15 +3783,11 @@ export default function App() {
                     <span>Subtotal del producto</span>
                     <span className="font-mono">${totalCartUsd.toFixed(2)} USD</span>
                   </div>
-                  <div className="flex justify-between text-slate-400">
-                    <span>Gastos de Gestión</span>
-                    <span className="font-mono">${SERVICE_FEE_USD.toFixed(2)} USD</span>
-                  </div>
                 </div>
                 <div className="flex justify-between text-base font-black text-white">
                   <span>Total a Pagar</span>
                   <span className="font-mono text-cyan-300">
-                    ${cartTotalUsdWithServiceFee.toFixed(2)} USD · {formatCheckoutBs(cartTotalBsWithServiceFee)} Bs.
+                    ${totalCartUsd.toFixed(2)} USD · {formatCheckoutBs(cartTotalBs)} Bs.
                   </span>
                 </div>
                 <button 

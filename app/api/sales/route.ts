@@ -1,5 +1,4 @@
 import { NextResponse } from 'next/server';
-import { SERVICE_FEE_USD } from '../../../lib/pricing/constants';
 import { getSupabaseAuthClient, getSupabaseServerClient } from '../../../lib/supabase/server';
 import { notifyNewSaleToTelegram } from '../../../lib/telegram';
 import {
@@ -289,12 +288,6 @@ export async function POST(request: Request) {
       && Number.isInteger(item.quantity)
       && item.quantity >= 1
       && item.quantity <= 25);
-  const paymentIsValid = method === 'pago_movil' || method === 'binance';
-  const proofIsValid = method !== 'binance' || proof instanceof File
-    && ALLOWED_IMAGE_TYPES.has(proof.type)
-    && proof.size > 0
-    && proof.size <= MAX_FILE_BYTES;
-
   if (typeof email !== 'string' || email.trim().length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) {
     return NextResponse.json({ error: 'El correo del comprador falta o no tiene un formato válido.' }, { status: 400, headers: noStoreHeaders });
   }
@@ -307,7 +300,8 @@ export async function POST(request: Request) {
   if (typeof phone !== 'string' || !/^[+0-9()\-\s]{7,25}$/.test(phone.trim())) {
     return NextResponse.json({ error: 'El teléfono debe tener entre 7 y 25 caracteres y contener solo números, espacios o +()-.' }, { status: 400, headers: noStoreHeaders });
   }
-  if (!paymentIsValid) {
+  const normalizedMethod = typeof method === 'string' ? method : '';
+  if (normalizedMethod !== 'pago_movil' && normalizedMethod !== 'binance') {
     return NextResponse.json({ error: 'Selecciona Pago Móvil o Binance USDT.' }, { status: 400, headers: noStoreHeaders });
   }
   if (typeof bankName !== 'string' || bankName.trim().length < 2 || bankName.trim().length > 100) {
@@ -328,13 +322,6 @@ export async function POST(request: Request) {
   if (typeof rateValue !== 'string' || !rateValue.trim() || !Number.isFinite(bcvRate) || bcvRate <= 0) {
     return NextResponse.json({ error: 'La tasa USD/VES falta o no es válida. Actualiza la tasa e inténtalo otra vez.' }, { status: 400, headers: noStoreHeaders });
   }
-  if (!proofIsValid) {
-    return NextResponse.json({ error: 'Para Binance, adjunta un comprobante PNG, JPG o WebP de hasta 5 MB.' }, { status: 400, headers: noStoreHeaders });
-  }
-  if (proof instanceof File && (!ALLOWED_IMAGE_TYPES.has(proof.type) || proof.size <= 0 || proof.size > MAX_FILE_BYTES)) {
-    return NextResponse.json({ error: 'El comprobante debe ser PNG, JPG o WebP y pesar entre 1 byte y 5 MB.' }, { status: 400, headers: noStoreHeaders });
-  }
-
   const items = (rawItems as SaleItem[]).map((item) => ({ ...item, name: item.name.trim() }));
   const normalizedEmail = (email as string).trim().toLowerCase();
   const normalizedName = (name as string).trim();
@@ -342,9 +329,21 @@ export async function POST(request: Request) {
   const normalizedBankName = (bankName as string).trim();
   const normalizedReference = (reference as string).trim();
   const subtotal = Number(items.reduce((sum, item) => sum + item.priceUsd * item.quantity, 0).toFixed(2));
-  const total = Number((subtotal - discount + SERVICE_FEE_USD).toFixed(2));
-  if (total <= 0 || discount > subtotal) {
+  const total = Number((subtotal - discount).toFixed(2));
+  if (discount > subtotal || total <= 0) {
     return NextResponse.json({ error: 'El total del pedido no es válido.' }, { status: 400, headers: noStoreHeaders });
+  }
+  if (discount > 0) {
+    return NextResponse.json({ error: 'Los descuentos Gamer Cash Points aún no están habilitados.' }, { status: 400, headers: noStoreHeaders });
+  }
+  if (normalizedMethod === 'binance' && !(proof instanceof File
+    && ALLOWED_IMAGE_TYPES.has(proof.type)
+    && proof.size > 0
+    && proof.size <= MAX_FILE_BYTES)) {
+    return NextResponse.json({ error: 'Para Binance, adjunta un comprobante PNG, JPG o WebP de hasta 5 MB.' }, { status: 400, headers: noStoreHeaders });
+  }
+  if (proof instanceof File && (!ALLOWED_IMAGE_TYPES.has(proof.type) || proof.size <= 0 || proof.size > MAX_FILE_BYTES)) {
+    return NextResponse.json({ error: 'El comprobante debe ser PNG, JPG o WebP y pesar entre 1 byte y 5 MB.' }, { status: 400, headers: noStoreHeaders });
   }
 
   let uploadedProofPath: string | null = null;
@@ -366,7 +365,7 @@ export async function POST(request: Request) {
         name: normalizedName,
         phone: normalizedPhone,
         bankName: normalizedBankName,
-        method: String(method),
+        method: normalizedMethod,
         reference: normalizedReference,
         items,
         total,
@@ -418,7 +417,6 @@ export async function POST(request: Request) {
       items,
       subtotal,
       discount,
-      service_fee_usd: SERVICE_FEE_USD,
       order_total: total,
       bcv_rate: Number(bcvRate.toFixed(4)),
       total_bs: Number((total * bcvRate).toFixed(2)),
@@ -436,9 +434,9 @@ export async function POST(request: Request) {
       order_id: orderId,
       variant_id: variantId,
       total: Number(lineTotal.toFixed(2)),
-      method,
+      method: normalizedMethod,
       reference: normalizedReference,
-      payment_method: method,
+      payment_method: normalizedMethod,
       payment_reference: normalizedReference,
       customer_info: customerInfo,
       status: 'pendiente',
@@ -471,7 +469,7 @@ export async function POST(request: Request) {
           name: normalizedName,
           phone: normalizedPhone,
           bankName: normalizedBankName,
-          method: String(method),
+          method: normalizedMethod,
           reference: normalizedReference,
           items,
           total,
@@ -492,7 +490,7 @@ export async function POST(request: Request) {
       items: items.map(({ name, quantity }) => ({ name, quantity })),
       totalUsd: total,
       totalBs: Number((total * bcvRate).toFixed(2)),
-      paymentMethod: String(method),
+      paymentMethod: normalizedMethod,
       bankName: normalizedBankName,
     });
 
