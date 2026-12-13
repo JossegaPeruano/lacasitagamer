@@ -1088,8 +1088,11 @@ function RecentActivityNotification({
     <aside
       aria-label="Ofertas destacadas"
       aria-live="polite"
-      className={`fixed top-24 right-4 z-50 w-[min(22rem,calc(100vw-2rem))] transition-all duration-300 ease-out motion-reduce:transition-none ${
-        isVisible ? 'translate-y-0 opacity-100' : 'translate-y-3 opacity-0'
+      aria-hidden={!isVisible}
+      className={`fixed top-24 right-4 z-30 w-[min(22rem,calc(100vw-2rem))] transition-all duration-300 ease-out motion-reduce:transition-none ${
+        isVisible
+          ? 'pointer-events-auto translate-y-0 opacity-100'
+          : 'pointer-events-none translate-y-3 opacity-0'
       }`}
     >
       <button
@@ -1150,7 +1153,6 @@ export default function App() {
   const [currentSlide, setCurrentSlide] = useState(0);
   const [flippedProductIds, setFlippedProductIds] = useState<Set<string>>(() => new Set());
   const [activeTab, setActiveTab] = useState('home'); // 'home' | 'profile' | 'admin'
-  const [, setAddedToast] = useState(null);
 
   // Fidelización y Usuario Passwordless
   const [user, setUser] = useState(null);
@@ -1845,8 +1847,6 @@ export default function App() {
       }];
     });
 
-    setAddedToast(`${game.title} (${variant.platform})`);
-    setTimeout(() => setAddedToast(null), 3000);
   };
 
   const updateQuantity = (cartItemId: string, change: -1 | 1) => {
