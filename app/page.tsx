@@ -567,6 +567,17 @@ const MOCK_GAMES = [
     ]
   },
   {
+    id: "g-netflix-25",
+    title: "Netflix Gift Card $25 USD",
+    slug: "netflix-gift-card-25-usd",
+    category: "Suscripciones",
+    coverImage: "/images/netflix-streaming.svg",
+    description: "Código recargable que no vence (rinde hasta 5 meses en plan básico). No cambias clave, correo ni pierdes tu progreso.",
+    variants: [
+      { id: "v-netflix-25", platform: "Netflix", region: "Digital", priceUsd: 27.50, stock: 50 }
+    ]
+  },
+  {
     id: "s-gamepass-ult-1m",
     title: "Xbox Game Pass Ultimate (1 Mes)",
     slug: "xbox-game-pass-ultimate-1-month",
@@ -3223,6 +3234,7 @@ export default function App() {
                   const currentPriceUsd = priceForVariant(activeVariant);
                   const history = game.priceHistory30d || { lowest: currentPriceUsd * 0.95, highest: currentPriceUsd * 1.15, isLowest30d: false };
                   const isFlipped = flippedProductIds.has(game.id);
+                  const hasNetflixInstructions = game.id === "g-netflix-15" || game.id === "g-netflix-25";
 
                   return (
                     <div 
@@ -3381,9 +3393,17 @@ export default function App() {
                           <p className="text-sm leading-6 text-slate-300">
                             {game.description || getProductCardDescription(game, activeVariant)}
                           </p>
-                          <p className="rounded-xl border border-slate-700/80 bg-slate-950/70 p-3 text-xs leading-5 text-slate-400">
-                            Lorem ipsum dolor sit amet, consectetur adipiscing elit. Praesent commodo cursus magna, vel scelerisque nisl consectetur.
-                          </p>
+                          {hasNetflixInstructions ? (
+                            <div className="space-y-2 rounded-xl border border-slate-700/80 bg-slate-950/70 p-3 text-xs leading-5 text-slate-300">
+                              <p><strong className="text-cyan-300">Entrega rápida:</strong> Recibes tu código digital por WhatsApp al confirmar tu pago.</p>
+                              <p><strong className="text-cyan-300">Canje oficial:</strong> Ingresa en netflix.ve/redeem, inicia sesión en tu cuenta y pega el PIN.</p>
+                              <p><strong className="text-cyan-300">Sin cambios:</strong> El saldo se acredita al instante sin cambiar clave, correo ni perder tus perfiles.</p>
+                            </div>
+                          ) : (
+                            <p className="rounded-xl border border-slate-700/80 bg-slate-950/70 p-3 text-xs leading-5 text-slate-400">
+                              Lorem ipsum dolor sit amet, consectetur adipiscing elit. Praesent commodo cursus magna, vel scelerisque nisl consectetur.
+                            </p>
+                          )}
                         </div>
                         <button
                           type="button"
