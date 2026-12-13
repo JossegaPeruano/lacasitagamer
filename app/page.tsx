@@ -811,6 +811,7 @@ const STORE_CATALOG = MOCK_GAMES.filter((game) => [
   'g-roblox-20',
   'g-roblox-75',
   'g-netflix-15',
+  'g-netflix-25',
   'g-nin-5',
   'g-nin-10',
   'g-nin-65',
