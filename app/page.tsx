@@ -14,7 +14,7 @@ import {
   Sparkles, Filter, X, Home, ShoppingBag, User, 
   CheckCircle2, Play, Cpu, Package, Lock, Key, Check, 
   Award, Settings, LogOut, TrendingDown, TrendingUp, 
-  BarChart3, DollarSign, Activity, AlertCircle, ArrowUpRight, MessageCircle
+  BarChart3, DollarSign, Activity, AlertCircle, ArrowUpRight, MessageCircle, Trash2
 } from 'lucide-react';
 
 // ============================================================================
@@ -1025,6 +1025,10 @@ function normalizeCartQuantity(value: unknown): number {
   return Number.isInteger(quantity) && quantity > 0 ? quantity : 0;
 }
 
+function getCartItemId(gameId: string, variantId: string): string {
+  return JSON.stringify([gameId, variantId]);
+}
+
 type AdminOrder = {
   id: string;
   databaseId: string;
@@ -1817,7 +1821,7 @@ export default function App() {
 
   const addToCart = (game, variant) => {
     checkoutRequestKey.current = null;
-    const cartItemId = `${game.id}-${variant.id}`;
+    const cartItemId = getCartItemId(String(game.id), String(variant.id));
     setCart(prev => {
       const existing = prev.find(item => item.cartItemId === cartItemId);
       if (existing) {
@@ -1851,6 +1855,11 @@ export default function App() {
       const nextQuantity = Math.min(25, currentQuantity + change);
       return nextQuantity > 0 ? [{ ...item, quantity: nextQuantity }] : [];
     }));
+  };
+
+  const removeFromCart = (cartItemId: string) => {
+    checkoutRequestKey.current = null;
+    setCart((previous) => previous.filter((item) => item.cartItemId !== cartItemId));
   };
 
   // Login del Administrador
@@ -3750,26 +3759,34 @@ export default function App() {
                     <p className="text-purple-300">{item.platform}</p>
                     <div className="flex items-center justify-between mt-2">
                       <span className="font-mono font-bold text-white">${(item.priceUsd * item.quantity).toFixed(2)}</span>
-                      <div className="flex items-center gap-2 bg-slate-950 px-2 py-0.5 rounded border border-slate-800">
+                      <div className="flex items-center gap-1 bg-slate-950 px-1 rounded border border-slate-800">
                         <button
                           type="button"
                           aria-label={`Restar una unidad de ${item.title}; si queda en cero, quitar del carrito`}
                           onClick={() => updateQuantity(item.cartItemId, -1)}
-                          className="text-slate-400 hover:text-white"
+                          className="flex h-8 w-8 items-center justify-center rounded-md text-slate-400 hover:bg-slate-800 hover:text-white"
                         >
                           -
                         </button>
-                        <span className="text-white font-bold">{item.quantity}</span>
+                        <span className="min-w-5 text-center text-white font-bold">{item.quantity}</span>
                         <button
                           type="button"
                           aria-label={`Agregar una unidad de ${item.title}`}
                           onClick={() => updateQuantity(item.cartItemId, 1)}
                           disabled={normalizeCartQuantity(item.quantity) >= 25}
-                          className="text-slate-400 hover:text-white disabled:cursor-not-allowed disabled:opacity-40"
+                          className="flex h-8 w-8 items-center justify-center rounded-md text-slate-400 hover:bg-slate-800 hover:text-white disabled:cursor-not-allowed disabled:opacity-40"
                         >
                           +
                         </button>
                       </div>
+                      <button
+                        type="button"
+                        aria-label={`Eliminar ${item.title} del carrito`}
+                        onClick={() => removeFromCart(item.cartItemId)}
+                        className="flex h-8 w-8 items-center justify-center rounded-md border border-red-500/30 text-red-300 transition hover:border-red-400/60 hover:bg-red-950/40"
+                      >
+                        <Trash2 aria-hidden="true" className="h-4 w-4" />
+                      </button>
                     </div>
                   </div>
                 </div>
