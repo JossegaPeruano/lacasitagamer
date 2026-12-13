@@ -34,6 +34,36 @@
   animation: cart-badge-drop 360ms cubic-bezier(.2, .8, .2, 1) both;
 }
 
+@keyframes cart-arrival-pulse {
+  0% { opacity: .8; transform: translateY(10px) scale(.92); }
+  55% { opacity: 1; transform: translateY(-4px) scale(1.06); }
+  100% { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+@keyframes cart-arrival-spark {
+  0% { opacity: 0; transform: translate(-20px, 14px) scale(.35); }
+  35% { opacity: 1; transform: translate(0, 0) scale(1.1); }
+  100% { opacity: 0; transform: translate(16px, -12px) scale(.2); }
+}
+
+.cart-arrival-pulse {
+  animation: cart-arrival-pulse 620ms cubic-bezier(.2, .8, .2, 1) both;
+}
+
+.cart-arrival-pulse::after {
+  position: absolute;
+  top: 50%;
+  left: 12px;
+  width: 7px;
+  height: 7px;
+  border-radius: 9999px;
+  background: #67e8f9;
+  box-shadow: 0 0 12px rgb(103 232 249 / 85%);
+  content: '';
+  pointer-events: none;
+  animation: cart-arrival-spark 620ms ease-out both;
+}
+
 .scrollbar-none {
   -ms-overflow-style: none;
   scrollbar-width: none;
@@ -88,7 +118,9 @@
   .loot-chest-glow,
   .loot-chest-glow + svg,
   .loot-coin,
-  .cart-badge-drop {
+  .cart-badge-drop,
+  .cart-arrival-pulse,
+  .cart-arrival-pulse::after {
     animation: none;
   }
 }

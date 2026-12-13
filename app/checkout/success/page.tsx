@@ -292,7 +292,7 @@ function SuccessContent() {
   );
 
   return (
-    <main className="relative min-h-screen overflow-hidden bg-slate-950 px-4 py-12 text-white">
+    <main className="relative min-h-dvh overflow-hidden bg-slate-950 px-4 py-12 text-white">
       <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden">
         {confetti.map((piece, index) => (
           <span
@@ -477,7 +477,7 @@ function SuccessContent() {
 
 export default function CheckoutSuccessPage() {
   return (
-    <Suspense fallback={<main className="min-h-screen bg-slate-950 p-8 text-center text-slate-300">Cargando confirmación…</main>}>
+    <Suspense fallback={<main className="min-h-dvh bg-slate-950 p-8 text-center text-slate-300">Cargando confirmación…</main>}>
       <SuccessContent />
     </Suspense>
   );

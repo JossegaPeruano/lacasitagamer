@@ -49,7 +49,7 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="es">
-      <body className="min-h-screen bg-[#070A10] text-slate-100">{children}</body>
+      <body className="min-h-dvh overflow-x-hidden bg-[#070A10] text-slate-100">{children}</body>
     </html>
   );
 }

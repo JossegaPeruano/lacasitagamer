@@ -443,11 +443,11 @@ export default function ProfilePage() {
   }
 
   if (authLoading) {
-    return <main className="flex min-h-screen items-center justify-center bg-[#070A10] px-4 py-16 text-center text-sm text-slate-400">Verificando tu sesión segura…</main>;
+    return <main className="flex min-h-dvh items-center justify-center bg-[#070A10] px-4 py-16 text-center text-sm text-slate-400">Verificando tu sesión segura…</main>;
   }
 
   return (
-    <main className="relative isolate min-h-screen overflow-hidden bg-[#070A10] px-4 py-8 text-slate-100 sm:py-12">
+    <main className="relative isolate min-h-dvh overflow-hidden bg-[#070A10] px-4 py-8 text-slate-100 sm:py-12">
       <div className="pointer-events-none absolute -left-24 top-0 h-96 w-96 rounded-full bg-purple-600/10 blur-[140px]" />
       <div className="pointer-events-none absolute -right-24 top-1/3 h-96 w-96 rounded-full bg-cyan-500/10 blur-[140px]" />
       <div className="relative z-10 mx-auto max-w-4xl">

@@ -1146,6 +1146,7 @@ export default function App() {
   const [cart, setCart] = useState<CartItem[]>([]);
   const [isCartOpen, setIsCartOpen] = useState(false);
   const [isCheckoutOpen, setIsCheckoutOpen] = useState(false);
+  const [cartArrivalKey, setCartArrivalKey] = useState(0);
   const [selectedCategory, setSelectedCategory] = useState('Todos');
   const [selectedSubCategory, setSelectedSubCategory] = useState('Todas');
   const [selectedPlatformFilter] = useState('Todas');
@@ -1214,6 +1215,42 @@ export default function App() {
   const [adminSalesHistory, setAdminSalesHistory] = useState<AdminOrder[]>([]);
 
   const heroItems = useMemo(() => STORE_CATALOG, []);
+  const hasBlockingOverlay = isCartOpen || isCheckoutOpen || showAdminLoginModal;
+
+  useEffect(() => {
+    if (!hasBlockingOverlay) return;
+
+    const body = document.body;
+    const scrollY = window.scrollY;
+    const previousStyles = {
+      overflow: body.style.overflow,
+      overscrollBehavior: body.style.overscrollBehavior,
+      position: body.style.position,
+      top: body.style.top,
+      left: body.style.left,
+      right: body.style.right,
+      width: body.style.width,
+    };
+
+    body.style.overflow = 'hidden';
+    body.style.overscrollBehavior = 'none';
+    body.style.position = 'fixed';
+    body.style.top = `-${scrollY}px`;
+    body.style.left = '0';
+    body.style.right = '0';
+    body.style.width = '100%';
+
+    return () => {
+      body.style.overflow = previousStyles.overflow;
+      body.style.overscrollBehavior = previousStyles.overscrollBehavior;
+      body.style.position = previousStyles.position;
+      body.style.top = previousStyles.top;
+      body.style.left = previousStyles.left;
+      body.style.right = previousStyles.right;
+      body.style.width = previousStyles.width;
+      window.scrollTo(0, scrollY);
+    };
+  }, [hasBlockingOverlay]);
 
   useEffect(() => {
     if (!completedOrder) return;
@@ -1846,7 +1883,7 @@ export default function App() {
         quantity: 1
       }];
     });
-
+    setCartArrivalKey((previous) => previous + 1);
   };
 
   const updateQuantity = (cartItemId: string, change: -1 | 1) => {
@@ -2322,7 +2359,7 @@ export default function App() {
   }, [selectedCategory, selectedSubCategory, selectedPlatformFilter, searchQuery]);
 
   return (
-    <div className="min-h-screen overflow-x-hidden bg-[#070A10] text-slate-100 font-sans pb-[calc(5rem_+_env(safe-area-inset-bottom))] md:pb-10 selection:bg-purple-600 selection:text-white">
+    <div className="min-h-dvh overflow-x-hidden bg-[#070A10] text-slate-100 font-sans pb-[calc(4rem_+_env(safe-area-inset-bottom))] md:pb-24 selection:bg-purple-600 selection:text-white">
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{
@@ -3376,8 +3413,8 @@ export default function App() {
 
       {/* MODAL OCULTO LOGIN ADMINISTRADOR (/admin) */}
       {showAdminLoginModal && (
-        <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className="bg-[#090D16] border border-purple-900/60 rounded-2xl w-full max-w-sm p-6 space-y-4 relative">
+        <div className="fixed inset-0 z-50 flex h-dvh min-h-dvh items-center justify-center overflow-y-auto overscroll-contain bg-black/80 p-4 pt-[calc(1rem+env(safe-area-inset-top))] pb-[calc(1rem+env(safe-area-inset-bottom))] backdrop-blur-sm">
+          <div className="relative max-h-[calc(100dvh-2rem-env(safe-area-inset-top)-env(safe-area-inset-bottom))] w-full max-w-sm overflow-y-auto overscroll-contain rounded-2xl border border-purple-900/60 bg-[#090D16] p-6 space-y-4">
             <button onClick={() => setShowAdminLoginModal(false)} className="absolute top-4 right-4 text-slate-400 hover:text-white">
               <X className="w-5 h-5" />
             </button>
@@ -3435,8 +3472,8 @@ export default function App() {
 
       {/* MODAL CHECKOUT CON PUNTOS GAMER CASH */}
       {isCheckoutOpen && (
-        <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className="bg-[#090D16] border border-purple-900/50 rounded-2xl w-full max-w-lg p-6 space-y-4 relative max-h-[90vh] overflow-y-auto">
+        <div className="fixed inset-0 z-50 flex h-dvh min-h-dvh items-center justify-center overflow-y-auto overscroll-contain bg-black/80 p-4 pt-[calc(1rem+env(safe-area-inset-top))] pb-[calc(1rem+env(safe-area-inset-bottom))] backdrop-blur-sm">
+          <div className="relative max-h-[calc(100dvh-2rem-env(safe-area-inset-top)-env(safe-area-inset-bottom))] w-full max-w-lg overflow-y-auto overscroll-contain rounded-2xl border border-purple-900/50 bg-[#090D16] p-6 space-y-4">
             <button onClick={() => setIsCheckoutOpen(false)} className="absolute top-4 right-4 text-slate-400 hover:text-white">
               <X className="w-5 h-5" />
             </button>
@@ -3737,8 +3774,8 @@ export default function App() {
 
       {/* DRAWER CARRITO DE COMPRAS */}
       {isCartOpen && (
-        <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex justify-end">
-          <div className="w-full max-w-md bg-[#090D16] border-l border-purple-900/40 h-full flex flex-col justify-between p-6">
+        <div className="fixed inset-0 z-50 h-dvh min-h-dvh overscroll-contain bg-black/80 backdrop-blur-sm flex justify-end">
+          <div className="flex h-dvh min-h-dvh max-h-dvh w-full max-w-md flex-col justify-between overscroll-contain border-l border-purple-900/40 bg-[#090D16] p-6 pt-[calc(1.5rem+env(safe-area-inset-top))] pb-[calc(1.5rem+env(safe-area-inset-bottom))]">
             <div className="flex items-center justify-between pb-4 border-b border-slate-800">
               <h2 className="text-lg font-extrabold text-white flex items-center gap-2">
                 <ShoppingCart className="w-5 h-5 text-purple-400" /> Carrito Gamer
@@ -3748,7 +3785,7 @@ export default function App() {
               </button>
             </div>
 
-            <div className="flex-1 overflow-y-auto py-4 space-y-4">
+            <div className="flex-1 touch-pan-y overflow-y-auto overscroll-contain py-4 space-y-4">
               {cart.map(item => (
                 <div key={item.cartItemId} className="flex gap-3 bg-slate-900/60 p-3 rounded-xl border border-slate-800">
                   <img
@@ -3822,8 +3859,32 @@ export default function App() {
         </div>
       )}
 
+      <button
+        key={cartArrivalKey}
+        type="button"
+        onClick={() => setIsCartOpen(true)}
+        aria-label={`Abrir carrito${totalCartItems > 0 ? `, ${totalCartItems} productos` : ''}`}
+        className={`cart-floating-button fixed bottom-6 right-6 z-40 hidden items-center gap-3 rounded-full border border-purple-400/40 bg-gradient-to-r from-purple-700 via-indigo-700 to-purple-700 px-4 py-3 text-sm font-bold text-white shadow-xl shadow-purple-950/50 transition hover:border-cyan-300/70 hover:brightness-110 md:inline-flex ${
+          cartArrivalKey > 0 ? 'cart-arrival-pulse' : ''
+        }`}
+      >
+        <span className="relative inline-flex">
+          <ShoppingCart className="h-5 w-5" />
+          {totalCartItems > 0 && (
+            <span
+              key={cartArrivalKey}
+              aria-live="polite"
+              className="cart-badge-drop absolute -right-3 -top-3 flex h-5 min-w-5 items-center justify-center rounded-full border border-slate-950 bg-gradient-to-r from-pink-500 to-purple-600 px-1 text-[10px] font-extrabold leading-none text-white shadow-lg"
+            >
+              {totalCartItems}
+            </span>
+          )}
+        </span>
+        <span>Carrito</span>
+      </button>
+
       {/* MOBILE BOTTOM NAVIGATION BAR */}
-      <nav aria-label="Navegación móvil" className="md:hidden fixed inset-x-0 bottom-0 z-40 border-t border-purple-900/30 bg-[#090D16]/95 px-3 pt-2 pb-[calc(0.5rem_+_env(safe-area-inset-bottom))] backdrop-blur-md">
+      <nav aria-label="Navegación móvil" className="md:hidden fixed inset-x-0 bottom-0 z-40 h-[calc(4rem+env(safe-area-inset-bottom))] border-t border-purple-900/30 bg-[#090D16]/95 px-3 pt-2 pb-[calc(0.5rem_+_env(safe-area-inset-bottom))] backdrop-blur-md">
         <div className="mx-auto grid w-full max-w-sm grid-cols-3 items-center gap-2">
           <button type="button" onClick={() => setActiveTab('home')} className={`flex min-w-0 flex-col items-center justify-center gap-1 py-1 ${activeTab === 'home' ? 'text-purple-400' : 'text-slate-500'}`}>
             <Home className="w-5 h-5" />
