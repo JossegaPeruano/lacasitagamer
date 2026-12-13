@@ -1025,10 +1025,6 @@ function normalizeCartQuantity(value: unknown): number {
   return Number.isInteger(quantity) && quantity > 0 ? quantity : 0;
 }
 
-function getCartItemId(gameId: string, variantId: string): string {
-  return JSON.stringify([gameId, variantId]);
-}
-
 type AdminOrder = {
   id: string;
   databaseId: string;
@@ -1820,19 +1816,26 @@ export default function App() {
   };
 
   const addToCart = (game, variant) => {
+    const gameId = typeof game?.id === 'string' ? game.id.trim() : '';
+    const variantId = typeof variant?.id === 'string' ? variant.id.trim() : '';
+    if (!gameId || !variantId) {
+      console.error('[cart] No se agregó el producto porque falta su identificador de producto o variante.');
+      return;
+    }
+
     checkoutRequestKey.current = null;
-    const cartItemId = getCartItemId(String(game.id), String(variant.id));
+    const cartItemId = crypto.randomUUID();
     setCart(prev => {
-      const existing = prev.find(item => item.cartItemId === cartItemId);
+      const existing = prev.find(item => item.gameId === gameId && item.variantId === variantId);
       if (existing) {
-        return prev.map(item => item.cartItemId === cartItemId
+        return prev.map(item => item.cartItemId === existing.cartItemId
           ? { ...item, quantity: Math.min(25, normalizeCartQuantity(item.quantity) + 1) }
           : item);
       }
       return [...prev, {
         cartItemId,
-        gameId: game.id,
-        variantId: variant.id,
+        gameId,
+        variantId,
         title: game.title,
         coverImage: game.coverImage,
         platform: variant.platform,
