@@ -1,4 +1,5 @@
 import type { Metadata, Viewport } from 'next';
+import StorePresenceBadge from './components/StorePresenceBadge';
 import './globals.css';
 
 export const viewport: Viewport = {
@@ -49,7 +50,10 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="es">
-      <body className="min-h-dvh overflow-x-hidden bg-[#070A10] text-slate-100">{children}</body>
+      <body className="min-h-dvh overflow-x-hidden bg-[#070A10] text-slate-100">
+        {children}
+        <StorePresenceBadge />
+      </body>
     </html>
   );
 }

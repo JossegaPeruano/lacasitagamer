@@ -2370,6 +2370,8 @@ export default function App() {
     });
   }, [selectedCategory, selectedSubCategory, selectedPlatformFilter, searchQuery]);
 
+  const isStoreAdmin = customerAuthUser?.email?.toLowerCase() === 'admin@lacasitagamer.com';
+
   return (
     <div className="min-h-dvh overflow-x-hidden bg-[#070A10] text-slate-100 font-sans pb-[calc(4rem_+_env(safe-area-inset-bottom))] md:pb-24 selection:bg-purple-600 selection:text-white">
       <script
@@ -2385,50 +2387,45 @@ export default function App() {
 
       {/* HEADER SUPERIOR */}
       <header className="sticky top-0 z-40 border-b border-purple-900/30 bg-[#090D16]/85 pt-[env(safe-area-inset-top)] shadow-lg shadow-purple-950/20 backdrop-blur-xl">
-        <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1 border-b border-purple-800/20 bg-gradient-to-r from-purple-950 via-indigo-950 to-slate-950 px-3 py-1.5 text-xs text-slate-300 sm:px-4">
-          <div className="flex min-w-0 flex-1 flex-wrap items-center gap-x-2">
-            <span className="flex h-2 w-2 rounded-full bg-emerald-400 animate-pulse" />
-            <span className="text-purple-300 font-semibold">
-              {usdVesRateSource === 'fallback' ? 'Tasa DolarAPI (respaldo):' : 'Tasa Binance P2P:'}
-            </span>
-            <span className="text-white font-bold font-mono" aria-live="polite" title={bcvRateError ?? undefined}>
-              {bcvRate === null
-                ? (isBcvRateLoading ? 'Cargando tasa...' : 'No disponible')
-                : `Bs. ${new Intl.NumberFormat('es-VE', { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(bcvRate)}`}
-            </span>
-            {bcvRate !== null && isBcvRateFromCache && (
-              <span className="text-amber-300" title={bcvRateError ?? 'Usando la última tasa guardada.'}>
-                (tasa guardada)
+        {isStoreAdmin && (
+          <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1 border-b border-purple-800/20 bg-gradient-to-r from-purple-950 via-indigo-950 to-slate-950 px-3 py-1.5 text-xs text-slate-300 sm:px-4">
+            <div className="flex min-w-0 flex-1 flex-wrap items-center gap-x-2">
+              <span className="flex h-2 w-2 rounded-full bg-emerald-400 animate-pulse" />
+              <span className="text-purple-300 font-semibold">
+                {usdVesRateSource === 'fallback' ? 'Tasa DolarAPI (respaldo):' : 'Tasa Binance P2P:'}
               </span>
-            )}
-            {bcvRate !== null && !isBcvRateFromCache && bcvRateError && (
-              <span className="text-amber-300" title={bcvRateError}> (desactualizada)</span>
-            )}
-          </div>
-
-          <div className="flex shrink-0 items-center gap-3">
-            {isAdminAuthenticated ? (
-              <div className="flex items-center gap-2">
-                <span className="bg-purple-900/80 text-purple-200 border border-purple-500/30 text-[10px] font-bold px-2 py-0.5 rounded flex items-center gap-1">
-                  <ShieldCheck className="w-3 h-3 text-cyan-400" /> Admin Activo
+              <span className="text-white font-bold font-mono" aria-live="polite" title={bcvRateError ?? undefined}>
+                {bcvRate === null
+                  ? (isBcvRateLoading ? 'Cargando tasa...' : 'No disponible')
+                  : `Bs. ${new Intl.NumberFormat('es-VE', { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(bcvRate)}`}
+              </span>
+              {bcvRate !== null && isBcvRateFromCache && (
+                <span className="text-amber-300" title={bcvRateError ?? 'Usando la última tasa guardada.'}>
+                  (tasa guardada)
                 </span>
-                <button 
-                  onClick={handleAdminLogout}
-                  className="bg-red-500/20 hover:bg-red-500/40 text-red-300 border border-red-500/40 text-[10px] font-bold px-2 py-0.5 rounded flex items-center gap-1 transition"
-                >
-                  <LogOut className="w-3 h-3" /> Salir
-                </button>
-              </div>
-            ) : (
-              <button 
-                onClick={() => setShowAdminLoginModal(true)}
-                className="text-slate-500 hover:text-slate-300 text-[11px] font-mono hover:underline"
-              >
-                Acceso Admin
-              </button>
-            )}
+              )}
+              {bcvRate !== null && !isBcvRateFromCache && bcvRateError && (
+                <span className="text-amber-300" title={bcvRateError}> (desactualizada)</span>
+              )}
+            </div>
+
+            <div className="flex shrink-0 items-center gap-3">
+              {isAdminAuthenticated && (
+                <div className="flex items-center gap-2">
+                  <span className="bg-purple-900/80 text-purple-200 border border-purple-500/30 text-[10px] font-bold px-2 py-0.5 rounded flex items-center gap-1">
+                    <ShieldCheck className="w-3 h-3 text-cyan-400" /> Admin Activo
+                  </span>
+                  <button
+                    onClick={handleAdminLogout}
+                    className="bg-red-500/20 hover:bg-red-500/40 text-red-300 border border-red-500/40 text-[10px] font-bold px-2 py-0.5 rounded flex items-center gap-1 transition"
+                  >
+                    <LogOut className="w-3 h-3" /> Salir
+                  </button>
+                </div>
+              )}
+            </div>
           </div>
-        </div>
+        )}
 
         <div className="max-w-7xl mx-auto px-3 sm:px-4 py-3 flex items-center justify-between gap-2 sm:gap-4">
           <div 
@@ -2715,6 +2712,7 @@ export default function App() {
                 </div>
               </div>
             ) : adminTab === 'analytics' ? (
+              isStoreAdmin ? (
               <div className="space-y-4">
                 <h2 className="text-lg font-bold text-white flex items-center gap-2">
                   <BarChart3 className="w-5 h-5 text-purple-400" /> Analíticas de Mercado & Brecha Cambiaria
@@ -2751,6 +2749,7 @@ export default function App() {
                   </div>
                 </div>
               </div>
+              ) : null
             ) : adminTab === 'community' ? (
               <CommunityAdminPanel />
             ) : adminTab === 'daily-sales' ? (
