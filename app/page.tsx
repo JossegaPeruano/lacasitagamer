@@ -30,7 +30,7 @@ const MOCK_GAMES = [
     category: "Gift Cards",
     deliveryMode: "player-id",
     coverImage: "https://images.unsplash.com/photo-1612287230202-1ff1d85d1bdf?auto=format&fit=crop&q=80&w=600",
-    description: "Recarga $5 en tu billetera de Steam para comprar juegos, contenidos y más.",
+    description: "Recarga directa de $5 USD en tu cartera de Steam. No necesitas canjear códigos; tras confirmar el pago, procesamos manualmente la recarga y te avisamos cuando el saldo esté disponible.",
     variants: [
       { id: "v-s5-glo", platform: "PC (Steam)", region: "Global", priceUsd: 7.33, stock: 45 }
     ]
@@ -42,7 +42,7 @@ const MOCK_GAMES = [
     category: "Gift Cards",
     deliveryMode: "player-id",
     coverImage: "https://images.unsplash.com/photo-1612287230202-1ff1d85d1bdf?auto=format&fit=crop&q=80&w=600",
-    description: "Recarga $10 en tu billetera de Steam para comprar juegos, contenidos y más.",
+    description: "Recarga directa de $10 USD en tu cartera de Steam. No necesitas canjear códigos; tras confirmar el pago, procesamos manualmente la recarga y te avisamos cuando el saldo esté disponible.",
     tag: "POPULAR",
     variants: [
       { id: "v-s10-glo", platform: "PC (Steam)", region: "Global", priceUsd: 12.95, stock: 45 }
@@ -56,7 +56,7 @@ const MOCK_GAMES = [
     deliveryMode: "player-id",
     coverImage: "https://images.unsplash.com/photo-1612287230202-1ff1d85d1bdf?auto=format&fit=crop&q=80&w=600",
     bannerImage: "https://images.unsplash.com/photo-1612287230202-1ff1d85d1bdf?auto=format&fit=crop&q=80&w=1200",
-    description: "Código digital de $20 USD para saldo directo en Steam.",
+    description: "Recarga directa de $20 USD en tu cartera de Steam. No necesitas canjear códigos; tras confirmar el pago, procesamos manualmente la recarga y te avisamos cuando el saldo esté disponible.",
     featured: true,
     tag: "MÁS VENDIDO",
     priceHistory30d: { lowest: 20.50, highest: 23.00, isLowest30d: false },
@@ -71,7 +71,7 @@ const MOCK_GAMES = [
     category: "Gift Cards",
     deliveryMode: "player-id",
     coverImage: "https://images.unsplash.com/photo-1612287230202-1ff1d85d1bdf?auto=format&fit=crop&q=80&w=600",
-    description: "Añade $50 USD inmediatamente a tu monedero oficial de Steam.",
+    description: "Recarga directa de $50 USD en tu cartera de Steam. No necesitas canjear códigos; tras confirmar el pago, procesamos manualmente la recarga y te avisamos cuando el saldo esté disponible.",
     priceHistory30d: { lowest: 51.00, highest: 55.00, isLowest30d: true },
     variants: [
       { id: "v-s50-glo", platform: "PC (Steam)", region: "Global", priceUsd: 52.99, stock: 30 }
@@ -79,45 +79,45 @@ const MOCK_GAMES = [
   },
   {
     id: "g-psn-5",
-    title: "PlayStation Network Card $5 USD (USA)",
+    title: "PlayStation Network Card $5 USD (USA) (Clave)",
     slug: "playstation-network-card-5-usd-usa",
     category: "Gift Cards",
     coverImage: "https://images.unsplash.com/photo-1606813907291-d86efa9b94db?auto=format&fit=crop&q=80&w=600",
-    description: "Tarjeta prepagada de $5 USD para cuentas PlayStation Store Estados Unidos.",
+    description: "Clave/código digital de $5 USD para canjear en PlayStation Store con una cuenta PSN de región USA. Se entrega por WhatsApp al confirmar el pago.",
     variants: [
       { id: "v-ps5-us", platform: "PlayStation", region: "US Store", priceUsd: 7.33, stock: 25 }
     ]
   },
   {
     id: "g-psn-10",
-    title: "PlayStation Network Card $10 USD (USA)",
+    title: "PlayStation Network Card $10 USD (USA) (Clave)",
     slug: "playstation-network-card-10-usd",
     category: "Gift Cards",
     coverImage: "https://images.unsplash.com/photo-1606813907291-d86efa9b94db?auto=format&fit=crop&q=80&w=600",
-    description: "Tarjeta prepagada de $10 USD para cuentas PlayStation Store Estados Unidos.",
+    description: "Clave/código digital de $10 USD para canjear en PlayStation Store con una cuenta PSN de región USA. Se entrega por WhatsApp al confirmar el pago.",
     variants: [
       { id: "v-ps10-us", platform: "PlayStation", region: "US Store", priceUsd: 12.80, stock: 80 }
     ]
   },
   {
     id: "g-psn-20",
-    title: "PlayStation Network Card $20 USD (USA)",
+    title: "PlayStation Network Card $20 USD (USA) (Clave)",
     slug: "playstation-network-card-20-usd-usa",
     category: "Gift Cards",
     coverImage: "https://images.unsplash.com/photo-1606813907291-d86efa9b94db?auto=format&fit=crop&q=80&w=600",
-    description: "Tarjeta prepagada de $20 USD para cuentas PlayStation Store Estados Unidos.",
+    description: "Clave/código digital de $20 USD para canjear en PlayStation Store con una cuenta PSN de región USA. Se entrega por WhatsApp al confirmar el pago.",
     variants: [
       { id: "v-ps20-us", platform: "PlayStation", region: "US Store", priceUsd: 23.40, stock: 40 }
     ]
   },
   {
     id: "g-psn-25",
-    title: "PlayStation Network Card $25 USD",
+    title: "PlayStation Network Card $25 USD (USA) (Clave)",
     slug: "playstation-network-card-25-usd",
     category: "Gift Cards",
     coverImage: "https://images.unsplash.com/photo-1606813907291-d86efa9b94db?auto=format&fit=crop&q=80&w=600",
     bannerImage: "https://images.unsplash.com/photo-1606813907291-d86efa9b94db?auto=format&fit=crop&q=80&w=1200",
-    description: "Crédito de $25 USD para comprar juegos y add-ons en PlayStation Store US.",
+    description: "Clave/código digital de $25 USD para canjear en PlayStation Store con una cuenta PSN de región USA. Se entrega por WhatsApp al confirmar el pago.",
     featured: true,
     tag: "OFERTA TOP",
     priceHistory30d: { lowest: 24.99, highest: 27.50, isLowest30d: true },
@@ -127,11 +127,11 @@ const MOCK_GAMES = [
   },
   {
     id: "g-psn-50",
-    title: "PlayStation Network Card $50 USD",
+    title: "PlayStation Network Card $50 USD (USA) (Clave)",
     slug: "playstation-network-card-50-usd",
     category: "Gift Cards",
     coverImage: "https://images.unsplash.com/photo-1606813907291-d86efa9b94db?auto=format&fit=crop&q=80&w=600",
-    description: "Gift Card de $50 USD para PlayStation 4 y PlayStation 5 en la eStore de EE.UU.",
+    description: "Clave/código digital de $50 USD para canjear en PlayStation Store con una cuenta PSN de región USA. Se entrega por WhatsApp al confirmar el pago.",
     priceHistory30d: { lowest: 49.99, highest: 54.00, isLowest30d: false },
     variants: [
       { id: "v-ps50-us", platform: "PlayStation 5", region: "US Store", priceUsd: 53.99, stock: 40 }
@@ -139,11 +139,11 @@ const MOCK_GAMES = [
   },
   {
     id: "g-psn-75",
-    title: "PlayStation Network Card $75 USD (USA)",
+    title: "PlayStation Network Card $75 USD (USA) (Clave)",
     slug: "playstation-network-card-75-usd-usa",
     category: "Gift Cards",
     coverImage: "https://images.unsplash.com/photo-1606813907291-d86efa9b94db?auto=format&fit=crop&q=80&w=600",
-    description: "Tarjeta prepagada de $75 USD para cuentas PlayStation Store Estados Unidos.",
+    description: "Clave/código digital de $75 USD para canjear en PlayStation Store con una cuenta PSN de región USA. Se entrega por WhatsApp al confirmar el pago.",
     priceHistory30d: { lowest: 78.17, highest: 78.17, isLowest30d: false },
     variants: [
       { id: "v-ps75-us", platform: "PlayStation", region: "US Store", priceUsd: 78.17, stock: 25 }
@@ -151,33 +151,33 @@ const MOCK_GAMES = [
   },
   {
     id: "g-nin-5",
-    title: "Nintendo eShop Card $5 USD",
+    title: "Nintendo eShop Card $5 USD (Clave)",
     slug: "nintendo-eshop-card-5-usd",
     category: "Gift Cards",
     coverImage: "/images/nintendo-eshop.svg",
-    description: "Código digital de Nintendo eShop ($5 USD) que recibes y canjeas tú mismo directamente en tu cuenta.",
+    description: "Clave/código digital Nintendo eShop de $5 USD, entregado por WhatsApp para canjear en una cuenta Nintendo de región Estados Unidos.",
     variants: [
       { id: "v-n5-us", platform: "Nintendo Switch", region: "US Store", priceUsd: 7.95, stock: 25 }
     ]
   },
   {
     id: "g-nin-10",
-    title: "Nintendo eShop Card $10 USD",
+    title: "Nintendo eShop Card $10 USD (Clave)",
     slug: "nintendo-eshop-card-10-usd",
     category: "Gift Cards",
     coverImage: "/images/nintendo-eshop.svg",
-    description: "Código digital de Nintendo eShop ($10 USD) que recibes y canjeas tú mismo directamente en tu cuenta.",
+    description: "Clave/código digital Nintendo eShop de $10 USD, entregado por WhatsApp para canjear en una cuenta Nintendo de región Estados Unidos.",
     variants: [
       { id: "v-n10-us", platform: "Nintendo Switch", region: "US Store", priceUsd: 13.90, stock: 25 }
     ]
   },
   {
     id: "g-nin-20",
-    title: "Nintendo eShop Card $20 USD",
+    title: "Nintendo eShop Card $20 USD (Clave)",
     slug: "nintendo-eshop-card-20-usd",
     category: "Gift Cards",
     coverImage: "/images/nintendo-eshop.svg",
-    description: "Saldo digital de $20 USD para la eShop oficial de Nintendo.",
+    description: "Clave/código digital Nintendo eShop de $20 USD, entregado por WhatsApp para canjear en una cuenta Nintendo de región Estados Unidos.",
     priceHistory30d: { lowest: 20.00, highest: 22.50, isLowest30d: false },
     variants: [
       { id: "v-n20-us", platform: "Nintendo Switch", region: "US Store", priceUsd: 21.00, stock: 35 }
@@ -185,11 +185,11 @@ const MOCK_GAMES = [
   },
   {
     id: "g-nin-50",
-    title: "Nintendo eShop Card $50 USD",
+    title: "Nintendo eShop Card $50 USD (Clave)",
     slug: "nintendo-eshop-card-50-usd",
     category: "Gift Cards",
     coverImage: "/images/nintendo-eshop.svg",
-    description: "Gift Card de $50 USD para descargas directas en tu Nintendo Switch.",
+    description: "Clave/código digital Nintendo eShop de $50 USD, entregado por WhatsApp para canjear en una cuenta Nintendo de región Estados Unidos.",
     priceHistory30d: { lowest: 50.50, highest: 56.00, isLowest30d: true },
     variants: [
       { id: "v-n50-us", platform: "Nintendo Switch", region: "US Store", priceUsd: 52.00, stock: 15 }
@@ -197,11 +197,11 @@ const MOCK_GAMES = [
   },
   {
     id: "g-nin-65",
-    title: "Nintendo eShop Card $65 USD",
+    title: "Nintendo eShop Card $65 USD (Clave)",
     slug: "nintendo-eshop-card-65-usd",
     category: "Gift Cards",
     coverImage: "/images/nintendo-eshop.svg",
-    description: "Código digital de Nintendo eShop ($65 USD) que recibes y canjeas tú mismo directamente en tu cuenta.",
+    description: "Clave/código digital Nintendo eShop de $65 USD, entregado por WhatsApp para canjear en una cuenta Nintendo de región Estados Unidos.",
     variants: [
       { id: "v-n65-us", platform: "Nintendo Switch", region: "US Store", priceUsd: 68.10, stock: 25 }
     ]
@@ -338,33 +338,33 @@ const MOCK_GAMES = [
   },
   {
     id: "m-fortnite-psn-10",
-    title: "Fortnite - Saldo $10 USD para PaVos",
+    title: "Fortnite - Saldo $10 USD para PaVos (Clave)",
     slug: "fortnite-saldo-psn-10-usd-pavos",
     category: "Monedas",
     coverImage: "/images/products/fortnite-vbucks.svg",
-    description: "Compra saldo PSN para conseguir PaVos (V-Bucks) de Fortnite. Como referencia, $10 de saldo cubren el Pase de Batalla de $8.99 y algo más; 800 PaVos cubren esa referencia. Canje directo en tu cuenta, sin solicitar contraseñas.",
+    description: "Clave digital de PlayStation Network (Región USA) por $10 USD. Canjea el saldo en tu cuenta PlayStation y compra tus PaVos directamente en Fortnite.",
     variants: [
       { id: "v-fn-psn10-us", platform: "PlayStation", region: "US Store", priceUsd: 12.89, stock: 50 }
     ]
   },
   {
     id: "m-fortnite-psn-25",
-    title: "Fortnite - Saldo $25 USD para PaVos",
+    title: "Fortnite - Saldo $25 USD para PaVos (Clave)",
     slug: "fortnite-saldo-psn-25-usd-pavos",
     category: "Monedas",
     coverImage: "/images/products/fortnite-vbucks.svg",
-    description: "Compra saldo PSN para conseguir PaVos (V-Bucks) de Fortnite. Como referencia, $10 de saldo cubren el Pase de Batalla de $8.99 y algo más; 800 PaVos cubren esa referencia. Canje directo en tu cuenta, sin solicitar contraseñas.",
+    description: "Clave digital de PlayStation Network (Región USA) por $25 USD. Canjea el saldo en tu cuenta PlayStation y compra tus PaVos directamente en Fortnite.",
     variants: [
       { id: "v-fn-psn25-us", platform: "PlayStation", region: "US Store", priceUsd: 27.65, stock: 50 }
     ]
   },
   {
     id: "m-fortnite-psn-100",
-    title: "Fortnite - Saldo $100 USD para PaVos",
+    title: "Fortnite - Saldo $100 USD para PaVos (Clave)",
     slug: "fortnite-saldo-psn-100-usd-pavos",
     category: "Monedas",
     coverImage: "/images/products/fortnite-vbucks.svg",
-    description: "Compra saldo PSN para conseguir PaVos (V-Bucks) de Fortnite. Como referencia, $10 de saldo cubren el Pase de Batalla de $8.99 y algo más; 800 PaVos cubren esa referencia. Canje directo en tu cuenta, sin solicitar contraseñas.",
+    description: "Clave digital de PlayStation Network (Región USA) por $100 USD. Canjea el saldo en tu cuenta PlayStation y compra tus PaVos directamente en Fortnite.",
     variants: [
       { id: "v-fn-psn100-us", platform: "PlayStation", region: "US Store", priceUsd: 103.75, stock: 50 }
     ]
@@ -597,7 +597,7 @@ const MOCK_GAMES = [
     title: "XBOX Game Pass Essential - 1 Mes",
     slug: "xbox-game-pass-essential-1-month",
     category: "Suscripciones",
-    coverImage: "https://images.unsplash.com/photo-1621259182978-fbf93132d53d?auto=format&fit=crop&q=80&w=600",
+    coverImage: "/images/products/xbox-game-pass-essential-1-month.svg",
     description: "Suscripción Xbox Game Pass Essential por 1 mes.",
     variants: [
       { id: "v-gpe1m-glo", platform: "Multiplataforma", region: "Global", priceUsd: 12.95, stock: 50 }
@@ -608,7 +608,7 @@ const MOCK_GAMES = [
     title: "XBOX Game Pass Essential - 6 Meses",
     slug: "xbox-game-pass-essential-6-months",
     category: "Suscripciones",
-    coverImage: "https://images.unsplash.com/photo-1621259182978-fbf93132d53d?auto=format&fit=crop&q=80&w=600",
+    coverImage: "/images/products/xbox-game-pass-essential-6-months.svg",
     description: "Suscripción Xbox Game Pass Essential por 6 meses.",
     variants: [
       { id: "v-gpe6m-glo", platform: "Multiplataforma", region: "Global", priceUsd: 40, stock: 50 }
@@ -619,7 +619,7 @@ const MOCK_GAMES = [
     title: "XBOX Game Pass Premium - 1 Mes",
     slug: "xbox-game-pass-premium-1-month",
     category: "Suscripciones",
-    coverImage: "https://images.unsplash.com/photo-1621259182978-fbf93132d53d?auto=format&fit=crop&q=80&w=600",
+    coverImage: "/images/products/xbox-game-pass-premium-1-month.svg",
     description: "Suscripción Xbox Game Pass Premium por 1 mes.",
     variants: [
       { id: "v-gpp1m-glo", platform: "Multiplataforma", region: "Global", priceUsd: 17.65, stock: 50 }
@@ -900,15 +900,15 @@ function getProductCardDescription(game: StoreProduct, variant: StoreVariant): s
   }
 
   if (game.category === 'Gift Cards' && title.includes('nintendo eshop')) {
-    return `Código digital de Nintendo eShop (${amount}) que recibes y canjeas tú mismo directamente en tu cuenta.`;
+    return game.description || `Clave/código digital de Nintendo eShop (${amount}) para canjear en tu cuenta Nintendo.`;
   }
 
   if (game.category === 'Gift Cards' && platform.includes('steam')) {
-    return `Recarga directa a tu cuenta Steam${amount ? ` de ${amount}` : ''} solo con tu ID, sin claves ni contraseñas.`;
+    return game.description || `Recarga directa a tu cartera de Steam${amount ? ` (${amount})` : ''}. No necesitas canjear códigos; procesamos manualmente la recarga tras confirmar el pago.`;
   }
 
   if (game.category === 'Gift Cards' && (platform.includes('playstation') || title.includes('playstation'))) {
-    return `Código/clave de PlayStation${amount ? ` (${amount})` : ''} que tú mismo canjeas; te llega directo a tu WhatsApp.`;
+    return game.description || `Clave/código digital de PlayStation${amount ? ` (${amount})` : ''} para canjear en PlayStation Store.`;
   }
 
   if (game.category === 'Gift Cards' && title.includes('xbox')) {
@@ -3274,6 +3274,14 @@ export default function App() {
                   const currentPriceUsd = priceForVariant(activeVariant);
                   const history = game.priceHistory30d || { lowest: currentPriceUsd * 0.95, highest: currentPriceUsd * 1.15, isLowest30d: false };
                   const isFlipped = flippedProductIds.has(game.id);
+                  const hasFortnitePsnInstructions = [
+                    "m-fortnite-psn-10",
+                    "m-fortnite-psn-25",
+                    "m-fortnite-psn-100",
+                  ].includes(game.id);
+                  const hasPlayStationInstructions = game.category === "Gift Cards" && game.title.toLowerCase().includes("playstation network");
+                  const hasNintendoInstructions = game.category === "Gift Cards" && game.title.toLowerCase().includes("nintendo eshop");
+                  const hasSteamInstructions = game.category === "Gift Cards" && game.title.toLowerCase().includes("steam");
                   const hasNetflixInstructions = game.id === "g-netflix-15" || game.id === "g-netflix-25";
                   const hasXboxInstructions = game.title.toLowerCase().includes("xbox");
                   const isXboxGamePass = hasXboxInstructions && game.title.toLowerCase().includes("game pass");
@@ -3451,7 +3459,37 @@ export default function App() {
                           <p className="text-sm leading-6 text-slate-300">
                             {game.description || getProductCardDescription(game, activeVariant)}
                           </p>
-                          {hasNetflixInstructions ? (
+                          {hasFortnitePsnInstructions ? (
+                            <div className="space-y-2 rounded-xl border border-slate-700/80 bg-slate-950/70 p-3 text-xs leading-5 text-slate-300">
+                              <p><strong className="text-cyan-300">Entrega:</strong> Recibes tu clave/código digital PSN por WhatsApp tras confirmar tu pago.</p>
+                              <p><strong className="text-cyan-300">Canje en PlayStation:</strong> Entra en PlayStation Store en tu consola ("Canjear códigos" / "Redeem Codes") o en store.playstation.com con tu cuenta PSN de Región USA e introduce el código para agregar el saldo a tu monedero.</p>
+                              <p><strong className="text-cyan-300">Compra tus PaVos:</strong> Abre Fortnite en tu PlayStation, entra a la pestaña de PaVos y adquiere el paquete que quieras con el saldo cargado.</p>
+                              <p className="mt-1 rounded-lg border border-amber-400/40 bg-amber-950/60 px-3 py-2 text-[11px] leading-5 font-semibold text-amber-100">
+                                Válido para cuentas PSN Región USA (si solicitas otra región o plataforma, escríbenos al WhatsApp).
+                              </p>
+                            </div>
+                          ) : hasPlayStationInstructions ? (
+                            <div className="space-y-2 rounded-xl border border-slate-700/80 bg-slate-950/70 p-3 text-xs leading-5 text-slate-300">
+                              <p><strong className="text-cyan-300">Entrega:</strong> Recibes tu clave/código digital por WhatsApp tras confirmar tu pago.</p>
+                              <p><strong className="text-cyan-300">Canje en PSN:</strong> Entra en PlayStation Store en tu consola (opción "Canjear códigos" / "Redeem Codes") o en store.playstation.com con tu cuenta PlayStation e introduce el código de 12 dígitos.</p>
+                              <p><strong className="text-cyan-300">Listo para usar:</strong> El saldo se acredita en tu monedero PSN sin cambiar tu clave ni perder tu progreso.</p>
+                              <p className="mt-1 rounded-lg border border-amber-400/40 bg-amber-950/60 px-3 py-2 text-[11px] leading-5 font-semibold text-amber-100">
+                                Región USA (si solicitas otra región, escríbenos al WhatsApp).
+                              </p>
+                            </div>
+                          ) : hasNintendoInstructions ? (
+                            <div className="space-y-2 rounded-xl border border-slate-700/80 bg-slate-950/70 p-3 text-xs leading-5 text-slate-300">
+                              <p><strong className="text-cyan-300">Entrega:</strong> Recibes tu clave/código digital por WhatsApp al confirmar tu pago.</p>
+                              <p><strong className="text-cyan-300">Canje en eShop:</strong> Entra en Nintendo eShop en tu consola (opción "Enter Code" / "Redeem Code" en el menú izquierdo) o en ec.nintendo.com/redeem con tu cuenta Nintendo, verifica que la región coincida con la tarjeta e ingresa el código.</p>
+                              <p><strong className="text-cyan-300">Listo para usar:</strong> El saldo se suma a tu cuenta para comprar juegos o contenido digital sin cambiar tu clave ni perder tu progreso.</p>
+                            </div>
+                          ) : hasSteamInstructions ? (
+                            <div className="space-y-2 rounded-xl border border-slate-700/80 bg-slate-950/70 p-3 text-xs leading-5 text-slate-300">
+                              <p><strong className="text-cyan-300">Recarga directa:</strong> Recarga directa a tu cuenta de Steam; no necesitas canjear códigos manualmente.</p>
+                              <p><strong className="text-cyan-300">Protocolo manual:</strong> Una vez confirmado tu pago, procesamos la recarga mediante nuestro protocolo manual y te confirmamos cuando el saldo esté disponible en tu cartera de Steam.</p>
+                              <p><strong className="text-cyan-300">Listo para comprar:</strong> Ya puedes usar el saldo acreditado para comprar juegos, DLCs o ítems en Steam.</p>
+                            </div>
+                          ) : hasNetflixInstructions ? (
                             <div className="space-y-2 rounded-xl border border-slate-700/80 bg-slate-950/70 p-3 text-xs leading-5 text-slate-300">
                               <p><strong className="text-cyan-300">Entrega rápida:</strong> Recibes tu código digital por WhatsApp al confirmar tu pago.</p>
                               <p><strong className="text-cyan-300">Canje oficial:</strong> Ingresa en netflix.ve/redeem, inicia sesión en tu cuenta y pega el PIN.</p>

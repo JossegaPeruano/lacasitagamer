@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="480" viewBox="0 0 720 480" fill="none">
+  <title>Xbox Game Pass Essential, un mes</title>
+  <defs>
+    <linearGradient id="background" x1="30" y1="30" x2="690" y2="450" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#08140F"/>
+      <stop offset=".52" stop-color="#063B27"/>
+      <stop offset="1" stop-color="#06100D"/>
+    </linearGradient>
+    <linearGradient id="glow" x1="110" y1="85" x2="630" y2="405" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#9BFFB5"/>
+      <stop offset=".5" stop-color="#20D879"/>
+      <stop offset="1" stop-color="#00A95C"/>
+    </linearGradient>
+    <pattern id="lines" width="42" height="42" patternTransform="rotate(32)" patternUnits="userSpaceOnUse">
+      <path d="M0 0V42" stroke="#B6FFD0" stroke-opacity=".09" stroke-width="2"/>
+      <path d="M13 0V42" stroke="#B6FFD0" stroke-opacity=".035" stroke-width="1"/>
+    </pattern>
+  </defs>
+  <rect width="720" height="480" rx="32" fill="url(#background)"/>
+  <rect width="720" height="480" rx="32" fill="url(#lines)"/>
+  <path d="M-50 385 206 130M43 508 381 170M295 512 671 136M523 518 810 230" stroke="#39F58B" stroke-opacity=".18" stroke-width="3"/>
+  <path d="M-30 426 274 122M222 478 569 131M463 477 761 179" stroke="#C1FFD4" stroke-opacity=".12" stroke-width="1"/>
+  <circle cx="554" cy="112" r="118" stroke="#55F59A" stroke-opacity=".18" stroke-width="2"/>
+  <circle cx="554" cy="112" r="91" stroke="#55F59A" stroke-opacity=".12" stroke-width="1"/>
+  <path d="M506 67h96M506 79h60" stroke="url(#glow)" stroke-linecap="round" stroke-width="5"/>
+  <rect x="52" y="58" width="6" height="170" rx="3" fill="url(#glow)"/>
+  <text x="82" y="112" fill="#A8F5C2" font-family="Arial, sans-serif" font-size="17" font-weight="700" letter-spacing="5">XBOX  /  GAME PASS</text>
+  <text x="78" y="232" fill="#FFFFFF" font-family="Arial, sans-serif" font-size="64" font-weight="800" letter-spacing="1">ESSENTIAL</text>
+  <path d="M82 259h340" stroke="#44E98B" stroke-opacity=".8" stroke-width="3"/>
+  <text x="82" y="316" fill="#D9FBE4" font-family="Arial, sans-serif" font-size="30" font-weight="700" letter-spacing="6">1 MES</text>
+  <text x="82" y="367" fill="#8CE9AE" font-family="Arial, sans-serif" font-size="16" font-weight="600" letter-spacing="3">CODIGO DIGITAL</text>
+</svg>
