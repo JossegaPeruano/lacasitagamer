@@ -28,6 +28,7 @@ const FEATURED_STRIPS = [
   { id: 'm-fortnite-psn-10', label: 'Fortnite PaVos' },
   { id: 'm-freefire-310', label: 'Free Fire' },
   { id: 'g-xbox-10', label: 'Xbox $10' },
+  { id: 's-gamepass-essential-1m', label: 'Game Pass Essential' },
   { id: 'g-nin-10', label: 'Nintendo $10' },
   { id: 'g-netflix-15', label: 'Netflix' },
 ];
