@@ -242,33 +242,33 @@ const MOCK_GAMES = [
   },
   {
     id: "g-roblox-10",
-    title: "Roblox Gift Card $10 USD",
+    title: "Roblox Gift Card $10 USD (Clave)",
     slug: "roblox-gift-card-10-usd",
     category: "Gift Cards",
     coverImage: "/images/roblox-gift-card.svg",
-    description: "Tarjeta de regalo Roblox de $10 USD para agregar saldo a tu cuenta.",
+    description: "Código digital Roblox de $10 USD que recibes por WhatsApp y canjeas en tu cuenta para agregar saldo. No solicitamos tu contraseña.",
     variants: [
       { id: "v-rb10-us", platform: "Roblox", region: "Global", priceUsd: 13.20, stock: 50 }
     ]
   },
   {
     id: "g-roblox-20",
-    title: "Roblox Gift Card $20 USD",
+    title: "Roblox Gift Card $20 USD (Clave)",
     slug: "roblox-gift-card-20-usd",
     category: "Gift Cards",
     coverImage: "/images/roblox-gift-card.svg",
-    description: "Tarjeta de regalo Roblox de $20 USD para agregar saldo a tu cuenta.",
+    description: "Código digital Roblox de $20 USD que recibes por WhatsApp y canjeas en tu cuenta para agregar saldo. No solicitamos tu contraseña.",
     variants: [
       { id: "v-rb20-us", platform: "Roblox", region: "Global", priceUsd: 22.80, stock: 45 }
     ]
   },
   {
     id: "g-roblox-75",
-    title: "Roblox Gift Card $75 USD",
+    title: "Roblox Gift Card $75 USD (Clave)",
     slug: "roblox-gift-card-75-usd",
     category: "Gift Cards",
     coverImage: "/images/roblox-gift-card.svg",
-    description: "Tarjeta de regalo Roblox de $75 USD para agregar saldo a tu cuenta.",
+    description: "Código digital Roblox de $75 USD que recibes por WhatsApp y canjeas en tu cuenta para agregar saldo. No solicitamos tu contraseña.",
     variants: [
       { id: "v-rb75-us", platform: "Roblox", region: "Global", priceUsd: 78.70, stock: 25 }
     ]
@@ -462,7 +462,7 @@ const MOCK_GAMES = [
     category: "Monedas",
     deliveryMode: "player-id",
     coverImage: "https://images.unsplash.com/photo-1542751371-adc38448a05e?auto=format&fit=crop&q=80&w=600",
-    description: "Diamantes oficiales para Free Fire con recarga directa por ID.",
+    description: "Recarga directa de 1,080 + 108 diamantes en tu cuenta de Free Fire mediante tu ID de jugador. No se entrega como clave ni requiere tu contraseña.",
     tag: "NUEVO",
     priceHistory30d: { lowest: 9.99, highest: 12.00, isLowest30d: true },
     variants: [
@@ -471,36 +471,36 @@ const MOCK_GAMES = [
   },
   {
     id: "m-freefire-310",
-    title: "Free Fire - 310 + 31 Diamonds",
+    title: "Free Fire - 310 + 31 Diamonds (Clave)",
     slug: "free-fire-310-31-diamonds",
     category: "Monedas",
-    deliveryMode: "player-id",
+    deliveryMode: "digital-code",
     coverImage: "/images/products/free-fire-diamonds.svg",
-    description: "Recarga de 310 + 31 Diamonds directamente en tu cuenta de Garena Free Fire. Solo necesitamos los datos de jugador necesarios para la recarga; nunca pedimos tu contraseña ni exponemos información sensible. Entrega rápida y segura.",
+    description: "Clave/código digital para canjear 310 + 31 Diamonds en tu cuenta de Free Fire. Se entrega por WhatsApp tras confirmar el pago; no solicitamos tu contraseña.",
     variants: [
       { id: "v-ff-310-31-glo", platform: "Garena Free Fire", region: "Global", priceUsd: 5.90, stock: 100 }
     ]
   },
   {
     id: "m-freefire-1060",
-    title: "Free Fire - 1,060 Diamonds",
+    title: "Free Fire - 1,060 Diamonds (Clave)",
     slug: "free-fire-1060-diamonds",
     category: "Monedas",
-    deliveryMode: "player-id",
+    deliveryMode: "digital-code",
     coverImage: "/images/products/free-fire-diamonds.svg",
-    description: "Recarga de 1,060 Diamonds directamente en tu cuenta de Garena Free Fire. Solo necesitamos los datos de jugador necesarios para la recarga; nunca pedimos tu contraseña ni exponemos información sensible. Entrega rápida y segura.",
+    description: "Clave/código digital para canjear 1,060 Diamonds en tu cuenta de Free Fire. Se entrega por WhatsApp tras confirmar el pago; no solicitamos tu contraseña.",
     variants: [
       { id: "v-ff-1060-glo", platform: "Garena Free Fire", region: "Global", priceUsd: 13.65, stock: 100 }
     ]
   },
   {
     id: "m-freefire-2180",
-    title: "Free Fire - 2,180 + 218 Diamonds",
+    title: "Free Fire - 2,180 + 218 Diamonds (Clave)",
     slug: "free-fire-2180-218-diamonds",
     category: "Monedas",
-    deliveryMode: "player-id",
+    deliveryMode: "digital-code",
     coverImage: "/images/products/free-fire-diamonds.svg",
-    description: "Recarga de 2,180 + 218 Diamonds directamente en tu cuenta de Garena Free Fire. Solo necesitamos los datos de jugador necesarios para la recarga; nunca pedimos tu contraseña ni exponemos información sensible. Entrega rápida y segura.",
+    description: "Clave/código digital para canjear 2,180 + 218 Diamonds en tu cuenta de Free Fire. Se entrega por WhatsApp tras confirmar el pago; no solicitamos tu contraseña.",
     variants: [
       { id: "v-ff-2180-218-glo", platform: "Garena Free Fire", region: "Global", priceUsd: 24.00, stock: 100 }
     ]
@@ -590,6 +590,39 @@ const MOCK_GAMES = [
     priceHistory30d: { lowest: 14.99, highest: 18.00, isLowest30d: true },
     variants: [
       { id: "v-gpu1m-glo", platform: "Multiplataforma", region: "Global", priceUsd: 15.99, stock: 70 }
+    ]
+  },
+  {
+    id: "s-gamepass-essential-1m",
+    title: "XBOX Game Pass Essential - 1 Mes",
+    slug: "xbox-game-pass-essential-1-month",
+    category: "Suscripciones",
+    coverImage: "https://images.unsplash.com/photo-1621259182978-fbf93132d53d?auto=format&fit=crop&q=80&w=600",
+    description: "Suscripción Xbox Game Pass Essential por 1 mes.",
+    variants: [
+      { id: "v-gpe1m-glo", platform: "Multiplataforma", region: "Global", priceUsd: 12.95, stock: 50 }
+    ]
+  },
+  {
+    id: "s-gamepass-essential-6m",
+    title: "XBOX Game Pass Essential - 6 Meses",
+    slug: "xbox-game-pass-essential-6-months",
+    category: "Suscripciones",
+    coverImage: "https://images.unsplash.com/photo-1621259182978-fbf93132d53d?auto=format&fit=crop&q=80&w=600",
+    description: "Suscripción Xbox Game Pass Essential por 6 meses.",
+    variants: [
+      { id: "v-gpe6m-glo", platform: "Multiplataforma", region: "Global", priceUsd: 40, stock: 50 }
+    ]
+  },
+  {
+    id: "s-gamepass-premium-1m",
+    title: "XBOX Game Pass Premium - 1 Mes",
+    slug: "xbox-game-pass-premium-1-month",
+    category: "Suscripciones",
+    coverImage: "https://images.unsplash.com/photo-1621259182978-fbf93132d53d?auto=format&fit=crop&q=80&w=600",
+    description: "Suscripción Xbox Game Pass Premium por 1 mes.",
+    variants: [
+      { id: "v-gpp1m-glo", platform: "Multiplataforma", region: "Global", priceUsd: 17.65, stock: 50 }
     ]
   },
 
@@ -807,6 +840,9 @@ const STORE_CATALOG = MOCK_GAMES.filter((game) => [
   'g-xbox-10',
   'g-xbox-20',
   'g-xbox-40',
+  's-gamepass-essential-1m',
+  's-gamepass-essential-6m',
+  's-gamepass-premium-1m',
   'g-roblox-10',
   'g-roblox-20',
   'g-roblox-75',
@@ -880,6 +916,10 @@ function getProductCardDescription(game: StoreProduct, variant: StoreVariant): s
   }
 
   if (title.includes('roblox') || title.includes('robux') || platform.includes('roblox')) {
+    if (game.category === 'Gift Cards' && title.includes('roblox')) {
+      return game.description || `Código digital Roblox${amount ? ` (${amount})` : ''} para canjear en tu cuenta y agregar saldo.`;
+    }
+
     const robuxMatch = game.title.match(/([\d,]+)\s*Robux/i);
     if (robuxMatch) {
       return `Código de recarga de Roblox para canjear en tu cuenta y sumar ${robuxMatch[1]} Robux.`;
@@ -3235,6 +3275,18 @@ export default function App() {
                   const history = game.priceHistory30d || { lowest: currentPriceUsd * 0.95, highest: currentPriceUsd * 1.15, isLowest30d: false };
                   const isFlipped = flippedProductIds.has(game.id);
                   const hasNetflixInstructions = game.id === "g-netflix-15" || game.id === "g-netflix-25";
+                  const hasXboxInstructions = game.title.toLowerCase().includes("xbox");
+                  const isXboxGamePass = hasXboxInstructions && game.title.toLowerCase().includes("game pass");
+                  const hasFreeFireCodeInstructions = [
+                    "m-freefire-310",
+                    "m-freefire-1060",
+                    "m-freefire-2180",
+                  ].includes(game.id);
+                  const hasRobloxGiftCardInstructions = [
+                    "g-roblox-10",
+                    "g-roblox-20",
+                    "g-roblox-75",
+                  ].includes(game.id);
 
                   return (
                     <div 
@@ -3257,6 +3309,12 @@ export default function App() {
                           {history.isLowest30d && (
                             <span className="absolute top-3 left-3 bg-emerald-600/95 backdrop-blur-md text-white font-extrabold text-[10px] px-2 py-0.5 rounded-md shadow-md flex items-center gap-1">
                               <TrendingDown className="w-3 h-3" /> ¡Más bajo en 30 días!
+                            </span>
+                          )}
+
+                          {game.id === "s-gamepass-essential-6m" && (
+                            <span className="absolute top-3 right-3 rounded-md border border-amber-300/50 bg-gradient-to-r from-amber-500 to-orange-500 px-2 py-1 text-[10px] font-extrabold text-slate-950 shadow-lg">
+                              Súper Descuento Gamer
                             </span>
                           )}
 
@@ -3398,6 +3456,24 @@ export default function App() {
                               <p><strong className="text-cyan-300">Entrega rápida:</strong> Recibes tu código digital por WhatsApp al confirmar tu pago.</p>
                               <p><strong className="text-cyan-300">Canje oficial:</strong> Ingresa en netflix.ve/redeem, inicia sesión en tu cuenta y pega el PIN.</p>
                               <p><strong className="text-cyan-300">Sin cambios:</strong> El saldo se acredita al instante sin cambiar clave, correo ni perder tus perfiles.</p>
+                            </div>
+                          ) : hasXboxInstructions ? (
+                            <div className="space-y-2 rounded-xl border border-slate-700/80 bg-slate-950/70 p-3 text-xs leading-5 text-slate-300">
+                              <p><strong className="text-cyan-300">Entrega rápida:</strong> Recibes tu código digital por WhatsApp al confirmar tu pago.</p>
+                              <p><strong className="text-cyan-300">Canje sencillo:</strong> Entra en account.microsoft.com/billing/redeem (o en la app/consola Xbox), inicia sesión en tu cuenta Microsoft y canjea el código{isXboxGamePass ? '.' : ' para agregar el saldo a tu cuenta.'}</p>
+                              <p><strong className="text-cyan-300">{isXboxGamePass ? 'Listo al instante' : 'Saldo disponible'}:</strong> {isXboxGamePass ? 'Se activa en tu cuenta sin cambiar clave ni perder tu progreso.' : 'El saldo queda disponible en tu cuenta Microsoft para usarlo en Xbox o Microsoft Store.'}</p>
+                            </div>
+                          ) : hasFreeFireCodeInstructions ? (
+                            <div className="space-y-2 rounded-xl border border-slate-700/80 bg-slate-950/70 p-3 text-xs leading-5 text-slate-300">
+                              <p><strong className="text-cyan-300">Entrega:</strong> Recibes tu clave/código digital por WhatsApp tras confirmar el pago.</p>
+                              <p><strong className="text-cyan-300">Canje en el juego:</strong> Abre Free Fire, entra a la sección de eventos/canje (Redeem Code o código de canje dentro del juego), inicia sesión en tu cuenta e introduce la clave.</p>
+                              <p><strong className="text-cyan-300">Confirmación:</strong> Los diamantes se acreditan en tu cuenta sin cambiar tu correo ni perder tu progreso.</p>
+                            </div>
+                          ) : hasRobloxGiftCardInstructions ? (
+                            <div className="space-y-2 rounded-xl border border-slate-700/80 bg-slate-950/70 p-3 text-xs leading-5 text-slate-300">
+                              <p><strong className="text-cyan-300">Entrega rápida:</strong> Recibes tu clave/código digital por WhatsApp tras confirmar el pago.</p>
+                              <p><strong className="text-cyan-300">Canje en Roblox:</strong> Entra en roblox.com/redeem (o en la opción Redeem Code de tu cuenta), inicia sesión e introduce el código.</p>
+                              <p><strong className="text-cyan-300">Sin cambios:</strong> El crédito/saldo se suma a tu cuenta al instante sin cambiar clave, correo ni perder tu progreso.</p>
                             </div>
                           ) : (
                             <p className="rounded-xl border border-slate-700/80 bg-slate-950/70 p-3 text-xs leading-5 text-slate-400">
