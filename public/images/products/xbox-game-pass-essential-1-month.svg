@@ -24,7 +24,10 @@
   <circle cx="554" cy="112" r="91" stroke="#55F59A" stroke-opacity=".12" stroke-width="1"/>
   <path d="M506 67h96M506 79h60" stroke="url(#glow)" stroke-linecap="round" stroke-width="5"/>
   <rect x="52" y="58" width="6" height="170" rx="3" fill="url(#glow)"/>
-  <text x="82" y="112" fill="#A8F5C2" font-family="Arial, sans-serif" font-size="17" font-weight="700" letter-spacing="5">XBOX  /  GAME PASS</text>
+  <rect x="76" y="72" width="370" height="62" rx="16" fill="#04170E" fill-opacity=".94" stroke="#55F59A" stroke-opacity=".65" stroke-width="2"/>
+  <text x="98" y="112" fill="#FFFFFF" font-family="Arial, sans-serif" font-size="30" font-weight="900" letter-spacing="2">XBOX</text>
+  <path d="M207 88v30" stroke="#39F58B" stroke-width="2"/>
+  <text x="228" y="109" fill="#B9F7CD" font-family="Arial, sans-serif" font-size="20" font-weight="800" letter-spacing="2">GAME PASS</text>
   <text x="78" y="232" fill="#FFFFFF" font-family="Arial, sans-serif" font-size="64" font-weight="800" letter-spacing="1">ESSENTIAL</text>
   <path d="M82 259h340" stroke="#44E98B" stroke-opacity=".8" stroke-width="3"/>
   <text x="82" y="316" fill="#D9FBE4" font-family="Arial, sans-serif" font-size="30" font-weight="700" letter-spacing="6">1 MES</text>
